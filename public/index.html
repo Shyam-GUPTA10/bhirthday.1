@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Plan the perfect birthday party with our premium decoration packages, customizable options, and affordable ₹50 per person pricing. Book your celebration today!">
+  <title>Birthday Planner - Plan Your Perfect Celebration 🎂</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/animate.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <span class="brand-icon">🎂</span>
+        <span>Birthday <span class="gradient-text">Planner</span></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+      <ul class="navbar-nav" id="navMenu">
+        <li id="navAuthLinks">
+          <a href="/login">Login</a>
+        </li>
+        <li id="navUserArea" style="display:none;">
+          <a href="#" class="nav-btn" id="navUsername">Profile</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="page-wrapper">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="floating-emojis">
+        <span class="floating-emoji" style="left: 10%; top: 20%; animation-delay: 0s;">🎈</span>
+        <span class="floating-emoji" style="left: 85%; top: 15%; animation-delay: 1s;">🎉</span>
+        <span class="floating-emoji" style="left: 70%; top: 60%; animation-delay: 2s;">🎁</span>
+        <span class="floating-emoji" style="left: 15%; top: 70%; animation-delay: 3s;">🎂</span>
+        <span class="floating-emoji" style="left: 50%; top: 10%; animation-delay: 0.5s;">✨</span>
+        <span class="floating-emoji" style="left: 30%; top: 80%; animation-delay: 1.5s;">🎊</span>
+        <span class="floating-emoji" style="left: 90%; top: 75%; animation-delay: 2.5s;">🥳</span>
+      </div>
+      <div class="container">
+        <span class="hero-badge animate__animated animate__fadeInDown animate__fast">🚀 #1 Premium Party
+          Experience</span>
+        <h1 class="animate__animated animate__fadeInUp">Crafting Memories <br><span class="gradient-text">Beyond
+            Imagination</span></h1>
+        <p class="animate__animated animate__fadeInUp animate__delay-1s">Elevate your celebrations with our
+          ultra-premium event styling, immersive custom themes, and unparalleled seamless booking. Delivering luxury
+          starting at just <strong style="color: var(--accent-gold);">₹50 per person</strong>.</p>
+        <div class="hero-actions animate__animated animate__fadeInUp animate__delay-1s">
+          <a href="/booking" class="btn btn-primary btn-lg group">
+            <span>✨ Secure Your Date</span>
+          </a>
+          <a href="/decorations" class="btn btn-outline btn-lg">💎 View Royal Packages</a>
+        </div>
+        <div class="pricing-highlight" style="margin-top: 40px;">
+          <span>Starting at just</span>
+          <span class="price">₹50</span>
+          <span>per person</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header text-center mb-5 reveal-up">
+          <h2 class="display-5 fw-bold mb-3">Why the <span class="gradient-text">Elite Choose Us</span>?</h2>
+          <p class="text-muted lead">We bridge the gap between imagination and reality to deliver an absolutely
+            flawless, stunning experience.</p>
+        </div>
+        <div class="features-grid stagger-container">
+          <div class="card feature-card">
+            <div class="feature-icon">✨</div>
+            <h3>Custom Installations</h3>
+            <p>From ceiling balloon canopies to dynamic neon backdrops, we build what you dream with surgical precision.
+            </p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">💎</div>
+            <h3>Unrivaled Value</h3>
+            <p>Experience the highest tier of luxury starting at just ₹50 per person without sacrificing a drop of
+              quality.</p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">🎭</div>
+            <h3>Immersive Themes</h3>
+            <p>Step into another world. Our designers craft fully immersive 360-degree thematic environments.</p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Control</h3>
+            <p>Modify add-ons, adjust logistics, and track your decorators instantly via your smart dashboard.</p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">🏛️</div>
+            <h3>Exclusive Venues</h3>
+            <p>We have partnered with the city's most breathtaking venues, offering you VIP direct booking access.</p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">📸</div>
+            <h3>Cinematic Ready</h3>
+            <p>Built-in hyper-aesthetic ring lights, photo booths, and neon props designed purely for social media
+              perfection.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Packages Preview -->
+    <section class="section"
+      style="background: var(--bg-secondary); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="section-header">
+          <h2>Our <span class="gold-text">Decoration Packages</span></h2>
+          <p>From simple to spectacular — we have the perfect package for every celebration.</p>
+        </div>
+        <div class="packages-grid stagger" id="packagesPreview">
+          <!-- Filled by JS -->
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+          <a href="/decorations" class="btn btn-primary">View All Packages & Add-ons →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+      <div class="container">
+        <div class="section-header text-center mb-5">
+          <h2 class="display-5 fw-bold"><span class="gradient-text">Elite Client</span> Reviews</h2>
+          <p class="text-muted">Don't just take our word for it—listen to our thrilled VIPs.</p>
+        </div>
+        <div class="testimonials-grid stagger-container">
+          <div class="card testimonial-card">
+            <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"The Gold package was absolutely stunning! My daughter's princess-themed
+              birthday was like a fairy tale. Worth every rupee!"</p>
+            <p class="testimonial-author">Priya Sharma</p>
+            <p class="testimonial-role">Parent of 7-year-old</p>
+          </div>
+          <div class="card testimonial-card">
+            <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"₹50 per person is unbeatable! We had 50 guests and the whole setup was premium
+              quality. The photo booth was a huge hit!"</p>
+            <p class="testimonial-author">Rahul Patel</p>
+            <p class="testimonial-role">Corporate team party</p>
+          </div>
+          <div class="card testimonial-card">
+            <div class="testimonial-stars">⭐⭐⭐⭐⭐</div>
+            <p class="testimonial-text">"The custom decoration builder is genius! I mixed and matched exactly what I
+              wanted. The LED neon sign was the cherry on top."</p>
+            <p class="testimonial-author">Ananya Gupta</p>
+            <p class="testimonial-role">Birthday party for best friend</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Innovation: 30-Min Guarantee Billboard -->
+    <section class="guarantee-section animate__animated animate__fadeInUp"
+      style="padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(52, 211, 153, 0.05), transparent); position: relative; overflow: hidden;">
+      <div class="container text-center position-relative" style="z-index: 2;">
+        <div class="guarantee-badge animate__animated animate__pulse animate__infinite"
+          style="margin-bottom: 24px; font-size: 1rem; padding: 10px 24px; display: inline-block; background: rgba(52, 211, 153, 0.1); color: var(--accent-emerald); border: 1px solid rgba(52,211,153,0.3); border-radius: 50px;">
+          🛡️ EXCLUSIVE GUARANTEE</div>
+        <h2 style="font-size: 3.5rem; margin-bottom: 20px; font-weight: 800;">The 30-Minute <span
+            class="gradient-text">Masterclass</span></h2>
+        <p
+          style="max-width: 700px; margin: 0 auto 50px; color: var(--text-secondary); font-size: 1.2rem; line-height: 1.6;">
+          Your time is invaluable. Our elite decorator squads are highly trained to execute your installation in under
+          <strong style="color:var(--text-primary)">30 minutes</strong>, or we refund your labor costs automatically.
+        </p>
+
+        <div class="guarantee-grid stagger-container"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 50px;">
+          <div class="card card-glow floating" style="padding: 40px;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">📍</div>
+            <h4>Live GPS Tracking</h4>
+            <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.6;">Track your decorator's real-time
+              location like a high-priority delivery.</p>
+          </div>
+          <div class="card card-glow floating" style="padding: 40px; animation-delay: 2s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">⏱️</div>
+            <h4>Real-Time Countdown</h4>
+            <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.6;">Watch the clock as our experts
+              transform your space with precision speed.</p>
+          </div>
+          <div class="card card-glow floating" style="padding: 40px; animation-delay: 4s;">
+            <div style="font-size: 3rem; margin-bottom: 15px;">💸</div>
+            <h4>Automatic Refund</h4>
+            <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.6;">If we're late by even 1 minute,
+              the installation fee is on us. No questions asked.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section" style="text-align: center; padding: 100px 0;">
+      <div class="container">
+        <h2 style="font-size: 3rem; margin-bottom: 20px;">Ready to Host the <span class="gradient-text">Event of the
+            Year</span>?</h2>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 40px; font-size: 1.2rem;">Join the
+          elite list of hosts who trust us implicitly. Create your account and begin curating today.</p>
+        <div class="hero-actions">
+          <a href="/register" class="btn btn-primary btn-lg px-5 py-3">Begin Curating →</a>
+          <a href="/booking" class="btn btn-outline btn-lg px-5 py-3"
+            style="background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.4); color: var(--primary-light); backdrop-filter: blur(10px);">🎂
+            Instantly Book</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div>
+            <div class="footer-brand">🎂 Birthday Planner</div>
+            <p class="footer-desc">Premium birthday party planning made simple and affordable. From decorations to
+              venues, we handle everything so you can enjoy the celebration.</p>
+          </div>
+          <div>
+            <h4>Quick Links</h4>
+            <ul class="footer-links">
+              <li><a href="/">Home</a></li>
+              <li><a href="/decorations">Decorations</a></li>
+              <li><a href="/booking">Book a Party</a></li>
+              <li><a href="/dashboard">My Bookings</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul class="footer-links">
+              <li><a href="#">📧 support@birthdayplanner.com</a></li>
+              <li><a href="#">📞 +91 98765 43210</a></li>
+              <li><a href="#">📍 Mumbai, India</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2026 Birthday Planner. All rights reserved. Made with 🎂 & ❤️</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/themes.js"></script>
+  <script src="/js/ai-bot.js"></script>
+  <script src="/js/quick-nav.js"></script>
+  <script>
+    // ── Local Reveal Observer Fix ──
+    (function() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      
+      document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .stagger-container').forEach(el => {
+        observer.observe(el);
+      });
+    })();
+  </script>
+  <script>
+    // Load packages on homepage
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/decorations/packages');
+        const data = await res.json();
+        if (data.success) {
+          const container = document.getElementById('packagesPreview');
+          const pkgs = data.packages;
+          const order = ['basic', 'silver', 'gold', 'platinum'];
+
+          container.innerHTML = order.map((key, i) => {
+            const pkg = pkgs[key];
+            const isPopular = key === 'gold';
+            return `
+              <div class="card package-card animate-in ${isPopular ? 'popular' : ''}">
+                <span class="package-icon">${pkg.icon}</span>
+                <h3 class="package-name">${pkg.name}</h3>
+                <div class="package-price" style="color: ${pkg.color};">
+                  <span class="currency">₹</span>${pkg.price.toLocaleString('en-IN')}
+                </div>
+                <p class="package-subtitle">${pkg.description}</p>
+                <ul class="package-features">
+                  ${pkg.features.map(f => `<li><span class="check">✓</span>${f}</li>`).join('')}
+                </ul>
+                <a href="/booking?package=${key}" class="btn ${isPopular ? 'btn-gold' : 'btn-primary'} btn-block">Choose ${pkg.name}</a>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.log('Could not load packages:', err);
+      }
+    });
+  </script>
+</body>
+
+</html>

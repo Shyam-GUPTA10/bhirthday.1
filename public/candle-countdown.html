@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Candle Countdown 🕯️ | Birthday Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#05020f;min-height:100vh;overflow:hidden;color:#fff;display:flex;align-items:center;justify-content:center;}
+#bgCanvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+#hud{position:fixed;top:0;left:0;right:0;padding:14px 80px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent);pointer-events:none;z-index:50;}
+.hud-pill{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:8px 22px;display:flex;flex-direction:column;align-items:center;min-width:82px;}
+.hud-lbl{font-size:0.62rem;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.08em;}
+.hud-v{font-size:1.35rem;font-weight:900;}
+#scoreHud .hud-v{color:#ffd93d;} #streakHud .hud-v{color:#ff6bcb;} #timeHud .hud-v{color:#6bcb77;}
+.game-area{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:80px;padding:16px;}
+.area-title{font-size:1.1rem;font-weight:700;color:rgba(255,255,255,0.6);text-align:center;}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:520px;width:95%;}
+.candle{aspect-ratio:1;border-radius:20px;background:rgba(255,255,255,0.04);border:2px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:3rem;cursor:pointer;transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1);position:relative;user-select:none;overflow:hidden;}
+.candle:hover:not(.lit){transform:scale(1.06);background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.15);}
+.candle:active{transform:scale(0.93)!important;}
+.candle.lit{background:rgba(255,217,61,0.14);border-color:rgba(255,200,20,0.55);box-shadow:0 0 30px rgba(255,200,20,0.4),0 0 60px rgba(255,150,0,0.2);animation:candleFlicker 0.35s infinite;}
+@keyframes candleFlicker{0%,100%{box-shadow:0 0 28px rgba(255,200,20,0.5);}50%{box-shadow:0 0 18px rgba(255,200,20,0.3);}}
+.flame{position:absolute;top:-16px;font-size:1.8rem;pointer-events:none;animation:flameAnim 0.28s ease-in-out infinite alternate;}
+@keyframes flameAnim{0%{transform:scaleY(1);}100%{transform:scaleY(1.3) translateY(-4px);}}
+.poof{position:absolute;font-size:1rem;pointer-events:none;animation:poofAnim 0.7s ease forwards;}
+@keyframes poofAnim{0%{opacity:1;transform:scale(0.5) translateX(-50%);}50%{opacity:1;transform:scale(1.4) translateX(-50%);}100%{opacity:0;transform:scale(2) translateX(-50%) translateY(-20px);}}
+.score-pop{position:fixed;pointer-events:none;z-index:400;font-size:1.4rem;font-weight:900;color:#ffd93d;text-shadow:0 0 12px rgba(255,217,61,.9);animation:spopAnim 0.85s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes spopAnim{0%{opacity:1;transform:translateY(0) scale(.8);}40%{opacity:1;transform:translateY(-24px) scale(1.3);}100%{opacity:0;transform:translateY(-65px) scale(1);}}
+#overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,2,15,0.92);z-index:200;gap:18px;backdrop-filter:blur(16px);text-align:center;}
+#overlay.hidden{display:none;}
+.ov-icon{font-size:6rem;animation:iconBounce2 2s ease-in-out infinite alternate;}
+@keyframes iconBounce2{0%{transform:scale(1) rotate(-6deg);}100%{transform:scale(1.15) rotate(6deg);}}
+.ov-title{font-size:3rem;font-weight:900;background:linear-gradient(135deg,#ffd93d,#ff9a3c,#e94560);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.ov-sub{color:rgba(255,255,255,0.6);font-size:1.05rem;max-width:400px;line-height:1.6;}
+.big-btn{padding:17px 52px;font-size:1.15rem;font-weight:800;border-radius:50px;border:none;cursor:pointer;background:linear-gradient(135deg,#ff9a3c,#e94560);color:#fff;box-shadow:0 10px 36px rgba(233,69,96,0.55);margin:6px;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),filter 0.2s;font-family:'Outfit',sans-serif;}
+.big-btn:hover{transform:scale(1.07);filter:brightness(1.15);}
+.sec-btn{background:rgba(180,80,255,0.12);border:1px solid rgba(180,80,255,0.3);color:#d580ff;padding:14px 36px;border-radius:50px;font-size:0.95rem;font-weight:700;font-family:'Outfit',sans-serif;cursor:pointer;transition:all 0.3s;text-decoration:none;display:inline-block;margin:6px;}
+.sec-btn:hover{background:rgba(180,80,255,0.3);color:#fff;}
+.final-score{font-size:3rem;font-weight:900;color:#ffd93d;text-shadow:0 0 30px rgba(255,217,61,0.8);}
+.back-btn{position:fixed;top:70px;left:16px;z-index:300;background:rgba(180,80,255,0.18);backdrop-filter:blur(10px);border:1px solid rgba(180,80,255,0.45);color:#d580ff;padding:10px 20px;border-radius:30px;text-decoration:none;font-size:0.88rem;font-weight:700;transition:all 0.3s;}
+.back-btn:hover{background:rgba(180,80,255,0.4);transform:translateX(-5px);color:#fff;}
+@keyframes timeDanger{0%,100%{color:#ff4444;text-shadow:0 0 10px #ff4444;}50%{color:#ff0000;text-shadow:0 0 20px #ff0000;}}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<a href="/game" class="back-btn">← Game Zone</a>
+<div id="hud">
+    <div class="hud-pill" id="scoreHud"><div class="hud-lbl">⭐ Score</div><div class="hud-v" id="scoreEl">0</div></div>
+    <div class="hud-pill" id="streakHud"><div class="hud-lbl">⚡ Streak</div><div class="hud-v" id="streakEl">0</div></div>
+    <div class="hud-pill" id="timeHud"><div class="hud-lbl">⏱️ Time</div><div class="hud-v" id="timeEl">30</div></div>
+</div>
+<div class="game-area">
+    <div class="area-title">Blow out the glowing candles! 🕯️</div>
+    <div class="grid" id="grid"></div>
+</div>
+<div id="overlay">
+    <div class="ov-icon">🕯️</div>
+    <div class="ov-title">Candle Countdown!</div>
+    <div class="ov-sub">Tap the glowing candles to blow them out!<br>Build streaks for bonus points — how fast can you go?</div>
+    <button class="big-btn" onclick="startGame()">▶ Start!</button>
+    <a href="/game" class="sec-btn">← Back to Games</a>
+</div>
+<script src="/js/game-sounds.js"></script>
+<script>
+(function(){
+    const c=document.getElementById('bgCanvas'),ctx=c.getContext('2d');
+    let W,H; const S=['#ffd93d','#ff9a3c','#b450ff','#4d96ff','#e94560'],stars=[];
+    function init(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;stars.length=0;for(let i=0;i<90;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.2,ph:Math.random()*Math.PI*2,c:S[Math.floor(Math.random()*S.length)],sp:Math.random()*0.2+0.05});}
+    window.addEventListener('resize',init);init();
+    let t=0;(function loop(){t+=0.012;ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05020f');g.addColorStop(.5,'#0a0420');g.addColorStop(1,'#05020f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);[[W*.2,H*.3,250,'rgba(255,150,0,0.07)'],[W*.8,H*.7,200,'rgba(180,80,255,0.06)']].forEach(([x,y,r,cc])=>{const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,cc);gr.addColorStop(1,'transparent');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);});stars.forEach(s=>{const a=0.2+0.8*Math.abs(Math.sin(t+s.ph));ctx.globalAlpha=a;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();s.y+=s.sp;if(s.y>H+4){s.y=-4;s.x=Math.random()*W;}});ctx.globalAlpha=1;requestAnimationFrame(loop);})();
+})();
+
+let score=0,time=30,streak=0,gameOn=false,candles=[],timerId,bestStreak=0;
+function initGrid(){
+    const g=document.getElementById('grid');g.innerHTML='';candles=[];
+    for(let i=0;i<16;i++){
+        const c=document.createElement('div');c.className='candle';c.innerHTML='🕯️';
+        c.addEventListener('click',()=>tapCandle(i));c.addEventListener('touchstart',e=>{e.preventDefault();tapCandle(i);},{passive:false});
+        g.appendChild(c);candles.push({el:c,lit:false,timer:null});
+    }
+}
+function startGame(){
+    document.getElementById('overlay').classList.add('hidden');
+    score=0;time=30;streak=0;bestStreak=0;gameOn=true;
+    document.getElementById('scoreEl').textContent='0';document.getElementById('timeEl').textContent='30';document.getElementById('timeEl').style.animation='';document.getElementById('streakEl').textContent='0';
+    clearInterval(timerId);initGrid();
+    SFX.ambient();
+    timerId=setInterval(()=>{time--;const el=document.getElementById('timeEl');el.textContent=time;if(time<=5)el.style.animation='timeDanger 0.5s ease-in-out infinite';if(time<=0)endGame();},1000);
+    spawnLoop();
+}
+function tapCandle(i){
+    const cd=candles[i];if(!gameOn||!cd.lit)return;
+    clearTimeout(cd.timer);cd.lit=false;cd.el.classList.remove('lit');
+    const fl=cd.el.querySelector('.flame');if(fl)fl.remove();
+    SFX.candle();
+    streak++;bestStreak=Math.max(bestStreak,streak);document.getElementById('streakEl').textContent=streak;
+    if(streak % 5 === 0 && streak > 0) SFX.combo();
+    const bonus=Math.floor(streak/3)*5,pts=10+bonus;score+=pts;document.getElementById('scoreEl').textContent=score;
+    const poof=document.createElement('span');poof.className='poof';poof.textContent=['💨','✨','⭐'][Math.floor(Math.random()*3)];poof.style.cssText='top:10px;left:50%;';cd.el.appendChild(poof);setTimeout(()=>poof.remove(),700);
+    const rect=cd.el.getBoundingClientRect(),sp=document.createElement('div');sp.className='score-pop';sp.textContent=`+${pts}${bonus?` (x${streak}🔥)`:''}`;sp.style.left=(rect.left+rect.width/2)+'px';sp.style.top=rect.top+'px';document.body.appendChild(sp);setTimeout(()=>sp.remove(),900);
+}
+function spawnLoop(){
+    if(!gameOn)return;
+    const unlit=candles.filter(c=>!c.lit),litCount=candles.filter(c=>c.lit).length,maxLit=Math.min(6,2+Math.floor((30-time)/8));
+    if(unlit.length>0&&litCount<maxLit){
+        const target=unlit[Math.floor(Math.random()*unlit.length)];target.lit=true;
+        const flame=document.createElement('div');flame.className='flame';flame.textContent='🔥';target.el.classList.add('lit');target.el.insertBefore(flame,target.el.firstChild);
+        target.timer=setTimeout(()=>{if(target.lit&&gameOn){target.lit=false;target.el.classList.remove('lit');const fl=target.el.querySelector('.flame');if(fl)fl.remove();streak=0;document.getElementById('streakEl').textContent='0';SFX.wrong();}},1300+Math.random()*1000);
+    }
+    setTimeout(spawnLoop,Math.max(180,500-Math.floor((30-time)*12)));
+}
+function endGame(){
+    gameOn=false;clearInterval(timerId);
+    SFX.gameOver();
+    candles.forEach(c=>{c.lit=false;c.el.classList.remove('lit');const fl=c.el.querySelector('.flame');if(fl)fl.remove();});
+    const ov=document.getElementById('overlay');ov.className='';
+    ov.innerHTML=`<div class="ov-icon" style="animation:none">🏆</div><div class="ov-title">Time's Up!</div><div class="final-score">${score} pts</div><div class="ov-sub">Best streak: <b style="color:#ff6bcb">x${bestStreak}🔥</b></div><button class="big-btn" onclick="startGame()">🔄 Play Again</button><a href="/game" class="sec-btn">← Game Zone</a>`;
+}
+</script>
+</body>
+</html>

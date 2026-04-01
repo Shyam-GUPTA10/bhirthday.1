@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>Gift Stack 🎁 | Birthday Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#050510;overflow:hidden;color:#fff;}
+canvas{display:block;}
+#hud{position:fixed;top:0;left:0;right:0;padding:14px 24px;display:flex;justify-content:space-between;color:#fff;font-size:1.2rem;font-weight:700;pointer-events:none;z-index:10;}
+#score{color:#ffd93d;font-size:1.5rem;}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;gap:16px;}
+h1{font-size:3rem;background:linear-gradient(135deg,#e94560,#b450ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.btn{padding:14px 40px;border-radius:40px;border:none;background:linear-gradient(135deg,#b450ff,#4d96ff);color:#fff;font-size:1.2rem;font-weight:700;cursor:pointer;box-shadow:0 8px 25px rgba(180,80,255,0.4);transition:transform 0.2s;}
+.btn:hover{transform:scale(1.05);}
+.back-btn{position:fixed;top:16px;left:16px;z-index:200;background:rgba(180,80,255,0.2);backdrop-filter:blur(8px);border:1px solid rgba(180,80,255,0.4);color:#fff;padding:10px 20px;border-radius:30px;text-decoration:none;font-size:0.9rem;font-weight:700;transition:all 0.3s;box-shadow:0 4px 15px rgba(180,80,255,0.2);}
+.back-btn:hover{background:rgba(180,80,255,0.4);transform:translateX(-5px);box-shadow:0 6px 20px rgba(180,80,255,0.4);}
+</style>
+</head>
+<body>
+<a href="/game" class="back-btn">← Game Zone</a>
+<div id="hud"><div>Score: <span id="score">0</span></div></div>
+<canvas id="c"></canvas>
+<div id="overlay">
+  <div style="font-size:5rem">🎁</div>
+  <h1>Gift Stack!</h1>
+  <p style="color:rgba(255,255,255,0.7);font-size:1.1rem;margin-bottom:10px;">Click or tap to drop the moving gift!<br>Stack them as high as possible!</p>
+  <button class="btn" onclick="startGame()">▶ Start Stacking</button>
+</div>
+
+<script src="/js/game-sounds.js"></script>
+<script>
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let W,H;
+function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+window.addEventListener('resize',resize); resize();
+
+let stack=[], curr={x:0,y:0,w:0,vx:0}, h=40, gameOn=false, id;
+
+function drawBox(x,y,w){
+  ctx.fillStyle='#e94560'; ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='rgba(255,255,255,0.2)'; ctx.fillRect(x,y,w,8);
+  ctx.fillStyle='#ffd93d'; ctx.fillRect(x+w/2-8,y,16,h);
+}
+
+function startGame(){
+  document.getElementById('overlay').style.display='none';
+  stack=[{x:W/2-100,y:H-h,w:200}]; 
+  curr={x:0, y:H-h*2, w:200, vx:5};
+  document.getElementById('score').textContent=0;
+  SFX.ambient();
+  gameOn=true; loop();
+}
+
+cv.addEventListener('mousedown',()=>{drop()});
+cv.addEventListener('touchstart',e=>{e.preventDefault();drop();},{passive:false});
+
+function drop(){
+  if(!gameOn) return;
+  let top = stack[stack.length-1];
+  let overlap = curr.x+curr.w > top.x && curr.x < top.x+top.w;
+  if(overlap){
+    SFX.bounce();
+    let nx = Math.max(curr.x, top.x);
+    let nw = Math.min(curr.x+curr.w, top.x+top.w) - nx;
+    stack.push({x:nx, y:curr.y, w:nw});
+    curr = {x:0, y:curr.y-h, w:nw, vx:curr.vx>0?curr.vx+0.5:curr.vx-0.5};
+    if(curr.y < H/4) { // scroll down
+      stack.forEach(b=>b.y+=h*2); curr.y+=h*2;
+    }
+    document.getElementById('score').textContent = stack.length-1;
+  } else {
+    gameOn=false;
+    SFX.gameOver();
+    document.getElementById('overlay').innerHTML=`<div style="font-size:4rem">💥</div><h1>Game Over</h1><p style="font-size:2rem;color:#ffd93d;font-weight:900;">Score: ${stack.length-1}</p><button class="btn" style="margin-top:20px;" onclick="startGame()">🔄 Play Again</button>`;
+    document.getElementById('overlay').style.display='flex';
+  }
+}
+
+function loop(){
+  if(!gameOn) return;
+  ctx.fillStyle='#050510'; ctx.fillRect(0,0,W,H);
+  stack.forEach(b=>drawBox(b.x,b.y,b.w));
+  curr.x+=curr.vx;
+  if(curr.x<=0||curr.x+curr.w>=W) curr.vx*=-1;
+  drawBox(curr.x,curr.y,curr.w);
+  id=requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

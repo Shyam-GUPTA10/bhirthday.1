@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Log in to your Birthday Planner account to manage your party bookings and decorations.">
+    <title>Login - Birthday Planner 🎂</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="glass-card auth-card">
+            <div class="auth-header">
+                <span class="logo">🎂</span>
+                <h2>Welcome Back!</h2>
+                <p>Log in to manage your birthday celebrations</p>
+            </div>
+
+            <div class="auth-tabs"
+                style="display: flex; margin-bottom: 24px; border-bottom: 2px solid var(--border-color);">
+                <button type="button" id="tabEmail" onclick="switchLoginTab('email')"
+                    style="flex: 1; padding: 12px; background: rgba(139, 92, 246, 0.1); border: none; font-size: 1rem; color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; cursor: pointer; font-weight: bold; border-radius: 12px 12px 0 0;">
+                    Email Login
+                </button>
+                <button type="button" id="tabPhone" onclick="switchLoginTab('phone')"
+                    style="flex: 1; padding: 12px; background: none; border: none; font-size: 1rem; color: var(--text-muted); cursor: pointer; font-weight: bold;">
+                    Phone OTP Login
+                </button>
+            </div>
+
+            <!-- Email Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">College Email Address *</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">📧</span>
+                        <input type="email" id="email" name="email" class="form-control"
+                            placeholder="your_name@pvppcoe.ac.in" pattern=".*@pvppcoe\.ac\.in$"
+                            title="Please use your @pvppcoe.ac.in email address" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">🔒</span>
+                        <input type="password" id="password" name="password" class="form-control"
+                            placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+                    Log In →
+                </button>
+            </form>
+
+            <!-- Phone Login Form -->
+            <form id="phoneLoginForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="phone">Phone Number</label>
+                    <div style="display: flex; gap: 8px;">
+                        <div class="input-icon-wrapper" style="flex: 1;">
+                            <span class="icon">+91</span>
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                placeholder="10-digit mobile number" maxlength="10" style="padding-left: 48px;"
+                                required>
+                        </div>
+                        <button type="button" id="sendPhoneLoginOtpBtn" class="btn btn-secondary"
+                            style="white-space: nowrap; padding: 0 14px;" onclick="sendLoginPhoneOTP()">Send
+                            OTP</button>
+                    </div>
+                </div>
+
+                <!-- OTP Input (hidden until OTP is sent) -->
+                <div class="form-group" id="phoneLoginOtpGroup" style="display: none;">
+                    <label class="form-label" for="phoneOtp">Enter SMS OTP</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">🔢</span>
+                        <input type="text" id="phoneOtp" class="form-control" placeholder="6-digit OTP" maxlength="6"
+                            style="letter-spacing: 6px; font-size: 1.2rem; text-align: center;">
+                    </div>
+                    <span id="phoneLoginOtpTimer"
+                        style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: block;"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="phoneLoginBtn"
+                    style="display: none;">
+                    Log In with Phone →
+                </button>
+            </form>
+
+            <div class="auth-footer" style="margin-top: 24px;">
+                Don't have an account? <a href="/register">Sign up here</a>
+            </div>
+
+            <div style="text-align: center; margin-top: 24px;">
+                <a href="/"
+                    style="color: var(--primary-light); font-size: 0.95rem; font-weight: 700; text-decoration: none; padding: 10px 24px; border-radius: 30px; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); transition: all 0.3s;">←
+                    Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Tab Switching Logic
+        function switchLoginTab(tab) {
+            const emailTab = document.getElementById('tabEmail');
+            const phoneTab = document.getElementById('tabPhone');
+            const emailForm = document.getElementById('loginForm');
+            const phoneForm = document.getElementById('phoneLoginForm');
+
+            if (tab === 'email') {
+                emailTab.style.color = 'var(--primary)';
+                emailTab.style.borderBottom = '2px solid var(--primary)';
+                phoneTab.style.color = 'var(--text-muted)';
+                phoneTab.style.borderBottom = 'none';
+                emailForm.style.display = 'block';
+                phoneForm.style.display = 'none';
+            } else {
+                phoneTab.style.color = 'var(--primary)';
+                phoneTab.style.borderBottom = '2px solid var(--primary)';
+                emailTab.style.color = 'var(--text-muted)';
+                emailTab.style.borderBottom = 'none';
+                phoneForm.style.display = 'block';
+                emailForm.style.display = 'none';
+            }
+        }
+
+        // Email Login Logic
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Logging in...';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('Login successful! Welcome back! 🎉', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.user.isVerified ? '/dashboard' : '/verify-otp';
+                    }, 1000);
+                } else if (data.requiresVerification) {
+                    showToast(data.message, 'info');
+                    sessionStorage.setItem('verifyEmail', data.email);
+                    setTimeout(() => {
+                        window.location.href = '/verify-otp';
+                    }, 2000);
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Log In →';
+                }
+            } catch (err) {
+                showToast('Network error. Please try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Log In →';
+            }
+        });
+
+        // Phone Login OTP Logic
+        let phoneLoginTimerInterval;
+
+        async function sendLoginPhoneOTP() {
+            const phone = document.getElementById('phone').value.trim();
+            if (!phone || phone.length < 10) {
+                return showToast('Please enter a valid 10-digit phone number', 'error');
+            }
+
+            const btn = document.getElementById('sendPhoneLoginOtpBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader" style="width:12px;height:12px;border-width:2px;"></span>';
+
+            try {
+                // Reuse the same send-phone-otp endpoint
+                const res = await fetch('/api/auth/send-phone-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast('SMS OTP Sent!', 'success');
+                    document.getElementById('phoneLoginOtpGroup').style.display = 'block';
+                    document.getElementById('phoneLoginBtn').style.display = 'block';
+
+                    // Start 60s cooldown
+                    let timeLeft = 60;
+                    btn.innerHTML = `Wait ${timeLeft}s`;
+                    document.getElementById('phoneLoginOtpTimer').textContent = `OTP expires in 10 minutes`;
+
+                    phoneLoginTimerInterval = setInterval(() => {
+                        timeLeft--;
+                        btn.innerHTML = `Wait ${timeLeft}s`;
+                        if (timeLeft <= 0) {
+                            clearInterval(phoneLoginTimerInterval);
+                            btn.innerHTML = 'Resend OTP';
+                            btn.disabled = false;
+                        }
+                    }, 1000);
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Send OTP';
+                }
+            } catch (err) {
+                showToast('Failed to send SMS OTP', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Send OTP';
+            }
+        }
+
+        document.getElementById('phoneLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const phone = document.getElementById('phone').value.trim();
+            const otp = document.getElementById('phoneOtp').value.trim();
+
+            if (!otp || otp.length < 6) {
+                return showToast('Please enter the 6-digit OTP', 'error');
+            }
+
+            const btn = document.getElementById('phoneLoginBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Logging in...';
+
+            try {
+                const res = await fetch('/api/auth/login-phone', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    clearInterval(phoneLoginTimerInterval);
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('Phone Login successful! Welcome! 🎉', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.user.isVerified ? '/dashboard' : '/verify-otp';
+                    }, 1000);
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Log In with Phone →';
+                }
+            } catch (err) {
+                showToast('Verification failed. Try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Log In with Phone →';
+            }
+        });
+    </script>
+</body>
+
+</html>

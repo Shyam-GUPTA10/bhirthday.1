@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Browse our stunning decoration packages and customizable add-ons for your birthday party. From basic to platinum packages.">
+    <title>Decorations & Packages - Birthday Planner 🎂</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <span class="brand-icon">🎂</span>
+                <span>Birthday <span class="gradient-text">Planner</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+            <ul class="navbar-nav" id="navMenu">
+                <li id="navAuthLinks">
+                    <a href="/login">Login</a>
+                </li>
+                <li id="navUserArea" style="display:none;">
+                    <a href="#" class="nav-btn" id="navUsername">Profile</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+                <!-- Page Header -->
+                <div class="section-header animate-in" style="margin-bottom: 50px;">
+                    <span class="hero-badge">✨ Premium Decorations</span>
+                    <h1 style="margin-top: 16px;">Decoration <span class="gradient-text">Packages</span></h1>
+                    <p>Choose a complete package or customize your own celebration setup.</p>
+                </div>
+
+                <!-- Packages Section -->
+                <div class="packages-grid stagger" id="packagesGrid">
+                    <!-- Loaded by JS -->
+                    <div class="card" style="text-align: center; padding: 40px; grid-column: 1/-1;">
+                        <div class="loader" style="width: 32px; height: 32px; border-width: 3px; margin: 0 auto;"></div>
+                        <p style="color: var(--text-muted); margin-top: 12px;">Loading packages...</p>
+                    </div>
+                </div>
+
+                <!-- Per Person Pricing Highlight -->
+                <div class="pricing-highlight" style="max-width: 600px; margin: 40px auto;">
+                    <span>🎉 Plus just</span>
+                    <span class="price">₹50</span>
+                    <span>per person for hosting & management</span>
+                </div>
+
+                <!-- Installation Info Highlight -->
+                <div
+                    style="max-width: 600px; margin: 0 auto 40px auto; padding: 15px; background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: var(--radius-lg); text-align: center;">
+                    <h4 style="margin-bottom: 8px; color: var(--primary); font-size: 1.1rem;"><span class="icon"
+                            style="margin-right: 8px;">🚚</span> Home Installation Included</h4>
+                    <p style="font-size: 0.95rem; color: var(--text-secondary); margin: 0; line-height: 1.5;">Our
+                        professional decorators come directly to your venue! All setups take approximately <strong>30
+                            minutes to 1 hour</strong> to install perfectly for your celebration.</p>
+                </div>
+
+                <!-- Add-ons Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <h2>Customize with <span class="gradient-text">Add-ons</span></h2>
+                        <p>Mix and match individual items to create your perfect setup</p>
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="category-filter" id="categoryFilter">
+                        <button class="category-btn active" data-category="all">All</button>
+                        <button class="category-btn" data-category="balloon">🎈 Balloons</button>
+                        <button class="category-btn" data-category="banner">🎉 Banners</button>
+                        <button class="category-btn" data-category="lighting">💡 Lighting</button>
+                        <button class="category-btn" data-category="table">🍽️ Table</button>
+                        <button class="category-btn" data-category="backdrop">🖼️ Backdrops</button>
+                        <button class="category-btn" data-category="photo-booth">📸 Photo Booth</button>
+                        <button class="category-btn" data-category="stage">🎭 Stage</button>
+                        <button class="category-btn" data-category="theme">🎨 Themes</button>
+                    </div>
+
+                    <div class="addons-grid stagger" id="addonsGrid">
+                        <!-- Loaded by JS -->
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div style="text-align: center; padding: 40px 0;">
+                    <h3 style="margin-bottom: 12px;">Ready to book your celebration?</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 24px;">Select your package and customizations
+                        while booking.</p>
+                    <a href="/booking" class="btn btn-primary btn-lg">🎂 Book Now →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-bottom" style="border: none; padding: 0;">
+                    <p>© 2026 Birthday Planner. All rights reserved. Made with 🎂 & ❤️</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="modal" style="display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); overflow-y: auto;">
+        <div class="modal-content" style="max-width: 900px; margin: 40px auto; padding: 20px; position: relative; width: 90%;">
+            <span class="close-modal" onclick="closeGallery()" style="position: absolute; right: 10px; top: -10px; font-size: 35px; color: #fff; cursor: pointer; transition: 0.3s;">&times;</span>
+            <div class="modal-header" style="text-align: center; margin-bottom: 30px;">
+                <h2 id="galleryTitle" style="color: #fff; margin-bottom: 8px;">Product Gallery</h2>
+                <p id="gallerySubtitle" style="color: var(--text-muted);">Real photos from our past installations</p>
+            </div>
+            <div id="galleryGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;">
+                <!-- Gallery images will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/themes.js"></script>
+    <script src="/js/quick-nav.js"></script>
+    <script>
+        let allAddons = [];
+
+        async function loadPackages() {
+            try {
+                const res = await fetch('/api/decorations/packages');
+                const data = await res.json();
+
+                if (data.success) {
+                    const grid = document.getElementById('packagesGrid');
+                    const pkgs = data.packages;
+                    const order = ['basic', 'silver', 'gold', 'platinum'];
+
+                    grid.innerHTML = order.map(key => {
+                        const pkg = pkgs[key];
+                        const isPopular = key === 'gold';
+                        return `
+              <div class="card package-card animate-in ${isPopular ? 'popular' : ''}">
+                <span class="package-icon">${pkg.icon}</span>
+                <h3 class="package-name">${pkg.name}</h3>
+                <div class="package-price" style="color: ${pkg.color};">
+                  <span class="currency">₹</span>${pkg.price.toLocaleString('en-IN')}
+                </div>
+                <p class="package-subtitle">${pkg.description}</p>
+                <ul class="package-features">
+                  ${pkg.features.map(f => `<li><span class="check">✓</span>${f}</li>`).join('')}
+                </ul>
+                <a href="/booking?package=${key}" class="btn ${isPopular ? 'btn-gold' : 'btn-primary'} btn-block">Select ${pkg.name}</a>
+              </div>
+            `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error('Error loading packages:', err);
+            }
+        }
+
+        async function loadAddons() {
+            try {
+                const res = await fetch('/api/decorations/addons');
+                const data = await res.json();
+
+                if (data.success) {
+                    // Combine DB addons with local 54 cartoon themes!
+                    const themes = (window.CARTOON_THEMES || []).map(t => ({
+                        id: t.id,
+                        name: t.name,
+                        category: 'theme',
+                        description: t.desc,
+                        price: 3500, // Standard theme price
+                        image: t.image
+                    }));
+                    allAddons = [...data.addons, ...themes];
+                    renderAddons(allAddons);
+                }
+            } catch (err) {
+                console.error('Error loading addons:', err);
+            }
+        }
+
+        function renderAddons(addons) {
+            const grid = document.getElementById('addonsGrid');
+
+            if (addons.length === 0) {
+                grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+            No items found in this category
+          </div>
+        `;
+                return;
+            }
+
+            grid.innerHTML = addons.map(addon => {
+        const hasImg = addon.image && addon.image.startsWith('http');
+        const hasPrevWork = addon.previousWork && addon.previousWork.length > 0;
+
+        return `
+            <div class="card addon-card animate-in card-glow" style="padding:0; overflow:hidden;">
+              ${hasImg ?
+                `<div style="height:180px; width:100%;"><img src="${addon.image}" alt="${addon.name}" style="width:100%; height:100%; object-fit:cover; display:block;"></div>` :
+                `<span class="addon-emoji" style="display:block; padding:30px; text-align:center;">${addon.image || '🎁'}</span>`
+              }
+              <div class="addon-info" style="padding:16px;">
+                <div class="addon-name">${addon.name} ${hasPrevWork ? `<span title="Has real photos" style="font-size: 0.8rem; cursor: help;">📸</span>` : ''}</div>
+                <div class="addon-desc">${addon.description}</div>
+                <div class="addon-price">₹${addon.price.toLocaleString('en-IN')}</div>
+                
+                <div style="display: grid; grid-template-columns: ${hasPrevWork ? '1fr 1fr' : '1fr'}; gap: 8px; margin-top: 12px;">
+                    <a href="/booking?theme=${addon.id || addon._id || ''}" class="btn btn-primary" style="padding:8px; font-size:0.85rem;">Book Now</a>
+                    ${hasPrevWork ? 
+                        `<button class="btn btn-outline" onclick="openGallery('${addon._id}')" style="padding:8px; font-size:0.85rem; border-color: var(--primary); color: #fff;">Previous Work</button>` : 
+                        ''
+                    }
+                </div>
+              </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function openGallery(id) {
+    const addon = allAddons.find(a => a._id === id);
+    if (!addon || !addon.previousWork || addon.previousWork.length === 0) return;
+
+    const modal = document.getElementById('galleryModal');
+    const grid = document.getElementById('galleryGrid');
+    const title = document.getElementById('galleryTitle');
+
+    title.textContent = `${addon.name} Gallery`;
+    grid.innerHTML = addon.previousWork.map(img => `
+        <div class="gallery-item animate-in" style="border-radius: 12px; overflow: hidden; height: 300px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; cursor: pointer;">
+            <img src="${img}" style="width: 100%; height: 100%; object-fit: cover;" onclick="window.open('${img}', '_blank')">
+        </div>
+    `).join('');
+
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden'; // Stop scrolling
+}
+
+function closeGallery() {
+    const modal = document.getElementById('galleryModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto'; // Restore scrolling
+}
+
+// Close gallery on click outside
+window.onclick = function(event) {
+    const modal = document.getElementById('galleryModal');
+    if (event.target == modal) {
+        closeGallery();
+    }
+}
+
+        // Category filter
+        document.getElementById('categoryFilter').addEventListener('click', (e) => {
+            if (!e.target.classList.contains('category-btn')) return;
+
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+
+            const cat = e.target.dataset.category;
+            if (cat === 'all') {
+                renderAddons(allAddons);
+            } else {
+                renderAddons(allAddons.filter(a => a.category === cat));
+            }
+        });
+
+        // Init
+        loadPackages();
+        loadAddons();
+    </script>
+</body>
+
+</html>

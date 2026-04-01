@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Surfer 🏃 | Birthday Runner</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #070714;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .page-wrapper { padding-top: 70px; }
+
+        .game-wrap {
+            max-width: 860px;
+            margin: 30px auto;
+            padding: 0 16px;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 18px;
+            box-shadow: 0 0 60px rgba(180,80,255,0.35), 0 0 20px rgba(0,0,0,0.8);
+            border: 3px solid rgba(180,80,255,0.4);
+        }
+
+        /* ── Overlay screens ─────────────────────────────────── */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            z-index: 20;
+            transition: opacity 0.4s;
+        }
+        .overlay.hidden { opacity: 0; pointer-events: none; }
+
+        /* Character select */
+        #charSelect {
+            background: linear-gradient(145deg, rgba(10,5,30,0.97), rgba(20,5,50,0.97));
+            backdrop-filter: blur(20px);
+            gap: 20px;
+            padding: 30px;
+        }
+        #charSelect h1 {
+            font-size: clamp(1.8rem,5vw,3rem);
+            font-weight: 900;
+            background: linear-gradient(135deg,#b450ff,#ff6bcb,#ffd93d);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        #charSelect p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .char-grid {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .char-card {
+            width: 200px;
+            border-radius: 20px;
+            padding: 24px 16px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        .char-card.male {
+            background: linear-gradient(145deg,#0d0527,#1a0842);
+            border-color: rgba(255,140,0,0.4);
+        }
+        .char-card.female {
+            background: linear-gradient(145deg,#270520,#3d0e35);
+            border-color: rgba(255,100,180,0.4);
+        }
+        .char-card:hover { transform: translateY(-10px) scale(1.04); }
+        .char-card.male:hover { box-shadow: 0 20px 50px rgba(255,140,0,0.4); }
+        .char-card.female:hover { box-shadow: 0 20px 50px rgba(255,100,180,0.4); }
+
+        .char-canvas { border-radius: 12px; margin-bottom: 14px; }
+
+        .char-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+        .char-card.male .char-name { color: #ffaa33; }
+        .char-card.female .char-name { color: #ff6bcb; }
+        .char-sub { color: rgba(255,255,255,0.55); font-size: 0.82rem; margin-bottom: 16px; }
+
+        .char-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            background-size: 200% auto;
+            animation: btnShimmer 3s linear infinite;
+        }
+        @keyframes btnShimmer {
+            0%   { background-position: 0% center; }
+            50%  { background-position: 100% center; }
+            100% { background-position: 0% center; }
+        }
+        .char-btn:hover { transform: scale(1.07); filter: brightness(1.15); }
+        .char-card.male   .char-btn { background: linear-gradient(135deg,#ff8c00,#e94560,#ff8c00); color:#fff; box-shadow:0 6px 24px rgba(255,140,0,0.5); }
+        .char-card.female .char-btn { background: linear-gradient(135deg,#ff6bcb,#b450ff,#ff6bcb); color:#fff; box-shadow:0 6px 24px rgba(255,107,203,0.5); }
+
+        /* Game Over */
+        #gameOverScreen {
+            background: linear-gradient(145deg, rgba(8,3,20,0.96), rgba(15,5,40,0.96));
+            backdrop-filter: blur(20px);
+            gap: 16px;
+        }
+        #gameOverScreen h1 {
+            font-size: clamp(2rem,7vw,4.5rem);
+            font-weight: 900;
+            color: #ff4500;
+            text-shadow: 0 0 40px rgba(255,69,0,0.8);
+            animation: crashPulse 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes crashPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+        #gameOverScreen p { color: rgba(255,255,255,0.75); font-size: 1.3rem; }
+        #gameOverScreen .score-val { color: #ffd93d; font-weight: 900; font-size: 2rem; }
+
+        .action-btn {
+            padding: 14px 40px;
+            border-radius: 40px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s, filter 0.2s;
+            margin-top: 6px;
+            background-size: 200% auto;
+            animation: btnShimmer 3s linear infinite;
+        }
+        .action-btn:hover { transform: scale(1.09); filter: brightness(1.15); }
+        .btn-again {
+            background: linear-gradient(135deg,#e94560,#b450ff,#e94560);
+            color: #fff;
+            box-shadow: 0 6px 28px rgba(233,69,96,0.55);
+        }
+        .btn-back {
+            background: linear-gradient(135deg,#00c9ff,#1a7bff,#00c9ff);
+            color: #fff;
+            box-shadow: 0 6px 28px rgba(0,150,255,0.45);
+        }
+
+        /* HUD */
+        #hud {
+            position: absolute;
+            top: 14px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 15;
+            pointer-events: none;
+        }
+        .hud-pill {
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 30px;
+            padding: 8px 18px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hud-pill .val { color: #ffd93d; font-size: 1.1rem; }
+        .hud-pill.speed .val { color: #6bcb77; }
+
+        /* Controls hint */
+        #controlsHint {
+            position: absolute;
+            bottom: 16px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            pointer-events: none;
+            z-index: 15;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        /* Speed lines flash */
+        #speedFlash {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            border-radius: 18px;
+            transition: opacity 0.1s;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" id="navbar" style="background:rgba(7,7,20,0.92);backdrop-filter:blur(20px);">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <span class="brand-icon">🎂</span>
+                <span>Birthday <span class="gradient-text">Planner</span></span>
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/game" class="nav-btn" style="background:rgba(180,80,255,0.15);color:#d580ff;border:1px solid rgba(180,80,255,0.3);">🔙 Game Zone</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="page-wrapper">
+        <div class="game-wrap">
+            <div class="canvas-wrapper" id="canvasWrapper">
+                <!-- HUD -->
+                <div id="hud">
+                    <div class="hud-pill">🪙 Coins <span class="val" id="scoreDisplay">0</span></div>
+                    <div class="hud-pill" id="charBadge" style="display:none;"></div>
+                    <div class="hud-pill speed">⚡ Speed <span class="val" id="speedDisplay">1x</span></div>
+                </div>
+
+                <!-- Speed flash overlay -->
+                <canvas id="speedFlash" width="860" height="520"></canvas>
+
+                <!-- Game Canvas -->
+                <canvas id="gameCanvas" width="860" height="520"></canvas>
+
+                <!-- Character Select Screen -->
+                <div class="overlay" id="charSelect">
+                    <h1>⚡ Choose Your Runner</h1>
+                    <p>Select your character before the adventure begins!</p>
+                    <div class="char-grid">
+                        <div class="char-card male" onclick="pickCharacter('male')">
+                            <canvas class="char-canvas" id="gokuPreview" width="168" height="180"></canvas>
+                            <div class="char-name">⚡ Goku</div>
+                            <div class="char-sub">Saiyan speed • Power attacks<br>Ultra-instinct dash</div>
+                            <button class="char-btn" id="gokuBtn">▶ Play as Goku</button>
+                        </div>
+                        <div class="char-card female" onclick="pickCharacter('female')">
+                            <canvas class="char-canvas" id="barbiePreview" width="168" height="180"></canvas>
+                            <div class="char-name">💖 Barbie</div>
+                            <div class="char-sub">Fashionista runner • Glitter dash<br>Sparkle jump boost</div>
+                            <button class="char-btn" id="barbieBtn">▶ Play as Barbie</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over -->
+                <div class="overlay hidden" id="gameOverScreen">
+                    <h1 id="gameOverTitle">CRASH! 💥</h1>
+                    <p>Coins Collected</p>
+                    <div class="score-val" id="finalScore">0</div>
+                    <button class="action-btn btn-again" onclick="restartGame()">🔄 Play Again</button>
+                    <button class="action-btn btn-back" onclick="showCharSelect()">👤 Change Character</button>
+                </div>
+
+                <!-- Controls hint -->
+                <div id="controlsHint">⬅️ Left / Right ➡️ &nbsp;|&nbsp; ⬆️ Up / W / Space = Jump &nbsp;|&nbsp; Swipe on mobile</div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/game-sounds.js"></script>
+    <script src="/js/subway.js"></script>
+</body>
+</html>

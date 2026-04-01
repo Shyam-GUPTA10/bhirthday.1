@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Party - Birthday Planner 🎂</title>
+    <meta name="description" content="Book your dream birthday party with custom packages, decorations and themes.">
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+
+        /* ── Confetti animation ─────────────────────── */
+        @keyframes confetti-fall {
+            0%   { transform: translateY(-20px) rotate(0deg);   opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            animation: confetti-fall linear forwards;
+        }
+
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 28px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .booking-layout { grid-template-columns: 1fr; }
+        }
+
+        .form-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-section-title .icon { font-size: 1.3rem; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); }
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+        /* Venue */
+        .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+        .venue-card {
+            padding: 16px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: var(--bg-input);
+        }
+        .venue-card:hover { border-color: var(--primary); }
+        .venue-card.selected { border-color: var(--primary); background: rgba(233,69,96,0.07); }
+        .venue-card .venue-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+        .venue-card .venue-name { font-weight: 600; font-size: 0.85rem; }
+
+        /* Packages */
+        .packages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+        .pkg-card {
+            padding: 18px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: var(--bg-input);
+        }
+        .pkg-card:hover { border-color: var(--primary); }
+        .pkg-card.selected { border-color: var(--primary); background: rgba(233,69,96,0.07); }
+        .pkg-icon { font-size: 2rem; margin-bottom: 6px; }
+        .pkg-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+        .pkg-price { color: var(--primary); font-weight: 800; font-size: 1.1rem; }
+
+        /* Add-ons */
+        .cat-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .cat-btn {
+            padding: 5px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .addons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .addon-card {
+            padding: 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-input);
+            transition: 0.2s;
+            text-align: center;
+        }
+        .addon-card.selected { border-color: var(--primary); background: rgba(233,69,96,0.06); }
+        .addon-emoji { font-size: 2rem; margin-bottom: 6px; }
+        .addon-name { font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
+        .addon-desc { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px; min-height: 28px; }
+        .addon-price { color: var(--primary); font-weight: 700; margin-bottom: 10px; font-size: 0.9rem; }
+        .qty-ctrl { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .qty-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .qty-btn.minus { border: 1.5px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); }
+        .qty-btn.plus { border: none; background: var(--primary); color: #fff; }
+        .qty-val { font-weight: 700; min-width: 22px; text-align: center; }
+
+        /* Price Summary */
+        .price-summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            position: sticky;
+            top: 90px;
+        }
+        .price-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+        .price-row:last-child { border-bottom: none; }
+        .price-row.total { font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+        .price-row .amount { font-weight: 600; }
+
+        /* Payment */
+        .pay-option {
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .pay-option.selected { border-color: var(--primary); background: rgba(233,69,96,0.05); }
+        .pay-option-title { font-weight: 700; font-size: 0.95rem; }
+        .pay-option-desc { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Theme grid */
+        .theme-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+        .theme-chip {
+            padding: 10px 6px;
+            text-align: center;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        .theme-chip:hover { border-color: var(--primary); }
+        .theme-chip.selected { border-color: var(--primary); background: rgba(233,69,96,0.08); }
+        .theme-chip-badge {
+            position: absolute;
+            top: -6px; right: -6px;
+            background: var(--primary);
+            color: #fff;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            font-size: 0.65rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .theme-chip-emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+        .theme-chip-name { font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+
+        /* Confirmation */
+        .confirm-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .confirm-overlay.active { display: flex; }
+        .confirm-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px 32px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <span class="brand-icon">🎂</span>
+                <span>Birthday <span class="gradient-text">Planner</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+            <ul class="navbar-nav" id="navMenu">
+                <li id="navAuthLinks"><a href="/login">Login</a></li>
+                <li id="navDashLink" style="display:none;"><a href="/dashboard">Dashboard</a></li>
+                <li id="navUserArea" style="display:none;">
+                    <a href="#" class="nav-btn" id="navUsername">Profile</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+                <div class="section-header animate-in" style="margin-bottom:36px;">
+                    <span class="hero-badge">🎂 Book Your Celebration</span>
+                    <h1 style="margin-top:16px;">Create Your <span class="gradient-text">Booking</span></h1>
+                    <p>Fill in the details below and we'll make it magical!</p>
+                </div>
+
+                <div class="booking-layout">
+                    <!-- LEFT: Form -->
+                    <div>
+                        <form id="bookingForm">
+                            <input type="hidden" id="packageType" value="">
+
+                            <!-- 1. Birthday Details -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">🎂</span> Birthday Details</h3>
+                                <div class="form-group">
+                                    <label class="form-label" for="birthdayPerson">Birthday Person's Name *</label>
+                                    <input type="text" id="birthdayPerson" class="form-control" placeholder="Who's the birthday star?" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="eventDate">Event Date *</label>
+                                        <input type="date" id="eventDate" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="eventTime">Event Time *</label>
+                                        <select id="eventTime" class="form-control" required>
+                                            <option value="">Select time</option>
+                                            <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+                                            <option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option>
+                                            <option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option>
+                                            <option>7:00 PM</option><option>8:00 PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="guestCount">Number of Guests *</label>
+                                    <input type="number" id="guestCount" class="form-control" min="1" max="500" placeholder="e.g. 50" required>
+                                </div>
+                            </div>
+
+                            <!-- 2. Venue -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">🏠</span> Venue</h3>
+                                <input type="hidden" id="venue" value="">
+                                <div class="venue-grid" id="venueGrid">
+                                    <div class="venue-card" data-venue="home" onclick="selectVenue(this)">
+                                        <span class="venue-icon">🏡</span>
+                                        <div class="venue-name">Home</div>
+                                    </div>
+                                    <div class="venue-card" data-venue="lawn" onclick="selectVenue(this)">
+                                        <span class="venue-icon">🌿</span>
+                                        <div class="venue-name">Lawn / Garden</div>
+                                    </div>
+                                    <div class="venue-card" data-venue="banquet" onclick="selectVenue(this)">
+                                        <span class="venue-icon">🏛️</span>
+                                        <div class="venue-name">Banquet Hall</div>
+                                    </div>
+                                    <div class="venue-card" data-venue="terrace" onclick="selectVenue(this)">
+                                        <span class="venue-icon">🌇</span>
+                                        <div class="venue-name">Terrace</div>
+                                    </div>
+                                    <div class="venue-card" data-venue="custom" onclick="selectVenue(this)">
+                                        <span class="venue-icon">📍</span>
+                                        <div class="venue-name">Other</div>
+                                    </div>
+                                </div>
+                                <div id="customVenueGroup" style="display:none;margin-top:12px;">
+                                    <input type="text" id="customVenueName" class="form-control" placeholder="Describe your venue">
+                                </div>
+                                <p style="font-size:0.8rem;color:var(--text-muted);margin-top:12px;">
+                                    Our decorator arrives and installs everything at your venue. Setup takes 30–60 mins.
+                                </p>
+                            </div>
+
+                            <!-- 3. Package -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">📦</span> Decoration Package</h3>
+                                <div class="packages-grid" id="packageSelect">
+                                    <div style="color:var(--text-muted);font-size:0.9rem;padding:20px;text-align:center;grid-column:1/-1;">Loading packages…</div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Cartoon Theme -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">🎨</span> Cartoon / Character Theme <span style="font-size:0.75rem;color:var(--accent-gold);font-weight:500;margin-left:6px;">+₹3,500</span></h3>
+                                <input type="text" id="themeSearch" class="form-control" placeholder="🔍 Search theme..." style="margin-bottom:14px;" oninput="filterThemes(this.value)">
+                                <div class="theme-mini-grid" id="themeGrid">
+                                    <div style="color:var(--text-muted);font-size:0.85rem;padding:20px;text-align:center;grid-column:1/-1;">Loading themes…</div>
+                                </div>
+                                <div id="selectedThemeBar" style="display:none;margin-top:14px;padding:10px 14px;background:rgba(233,69,96,0.08);border:1px solid rgba(233,69,96,0.3);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+                                    <span id="selectedThemeLabel" style="font-weight:600;font-size:0.9rem;"></span>
+                                    <button type="button" onclick="clearTheme()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;">✕ Remove</button>
+                                </div>
+                            </div>
+
+                            <!-- 5. Custom Add-ons -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">🎁</span> Custom Add-ons <span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;">(Optional)</span></h3>
+                                <div class="cat-filter" id="addonFilter">
+                                    <button type="button" class="cat-btn active" data-cat="all">All</button>
+                                    <button type="button" class="cat-btn" data-cat="balloon">🎈 Balloons</button>
+                                    <button type="button" class="cat-btn" data-cat="lighting">💡 Lighting</button>
+                                    <button type="button" class="cat-btn" data-cat="backdrop">🖼️ Backdrops</button>
+                                    <button type="button" class="cat-btn" data-cat="photo-booth">📸 Photo Booth</button>
+                                    <button type="button" class="cat-btn" data-cat="theme">🎨 Theme</button>
+                                </div>
+                                <div class="addons-grid" id="addonsList">
+                                    <div style="color:var(--text-muted);font-size:0.85rem;padding:30px;text-align:center;grid-column:1/-1;">Loading add-ons…</div>
+                                </div>
+                            </div>
+
+                            <!-- 6. Equipment -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">🛠️</span> Installation Equipment <span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;">(Optional)</span></h3>
+                                <div class="addons-grid" id="equipmentList">
+                                    <div style="color:var(--text-muted);font-size:0.85rem;padding:30px;text-align:center;grid-column:1/-1;">Loading equipment…</div>
+                                </div>
+                            </div>
+
+                            <!-- 7. Additional Details -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">📝</span> Additional Details</h3>
+                                <div class="form-group">
+                                    <label class="form-label" for="installationAddress">Installation Address *</label>
+                                    <input type="text" id="installationAddress" class="form-control" placeholder="Full venue address" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="cakeType">Cake Choice</label>
+                                        <select id="cakeType" class="form-control">
+                                            <option value="">No preference</option>
+                                            <option value="chocolate">🍫 Chocolate</option>
+                                            <option value="vanilla">🍦 Vanilla</option>
+                                            <option value="red-velvet">❤️ Red Velvet</option>
+                                            <option value="custom">🎂 Custom</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="specialNotes">Special Note</label>
+                                        <input type="text" id="specialNotes" class="form-control" placeholder="Any special requests?">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="installerCount">Number of Installers (₹500 for each extra person beyond 1) *</label>
+                                    <select id="installerCount" class="form-control">
+                                        <option value="1">1 Person (Standard)</option>
+                                        <option value="2">2 Persons (+₹500)</option>
+                                        <option value="3">3 Persons (+₹1,000)</option>
+                                        <option value="4">4 Persons (+₹1,500)</option>
+                                        <option value="5">5 Persons (Elite Squad - +₹2,000)</option>
+                                    </select>
+                                    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">More people ensure a faster installation and higher chance of meeting the 30-min guarantee.</p>
+                                </div>
+                            </div>
+
+                            <!-- 8. Payment -->
+                            <div class="form-section animate-in">
+                                <h3 class="form-section-title"><span class="icon">💳</span> Payment Method</h3>
+                                <input type="hidden" id="paymentMethod" value="cash-on-delivery">
+                                <div class="pay-option selected" id="pay-cod" onclick="selectPayment('cash-on-delivery')">
+                                    <div class="pay-option-title">💵 Cash on Delivery</div>
+                                    <div class="pay-option-desc">Pay at your venue on the event day</div>
+                                </div>
+                                <div class="pay-option" id="pay-upi" onclick="selectPayment('upi')">
+                                    <div class="pay-option-title">📱 UPI Payment</div>
+                                    <div class="pay-option-desc">Pay to <strong style="color:var(--primary);">9321407216@fam</strong></div>
+                                </div>
+                                <div id="upiQrSection" style="display:none;text-align:center;padding:16px;background:var(--bg-input);border-radius:12px;margin-top:10px;">
+                                    <div style="font-weight:700;color:var(--primary);margin-bottom:10px;">9321407216@fam</div>
+                                    <img src="/img/payment_qr.jpg" alt="UPI QR" style="width:160px;border-radius:10px;">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBooking" style="margin-top:8px;">
+                                🎂 Confirm Booking
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- RIGHT: Price Summary -->
+                    <div class="price-summary animate-in">
+                        <h3 style="display:flex;align-items:center;gap:8px;margin-bottom:20px;">💰 Price Summary</h3>
+                        <div class="price-row">
+                            <span>Guests (<span id="sGuests">0</span> × ₹50)</span>
+                            <span class="amount" id="sGuestCost">₹0</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Package (<span id="sPkg">–</span>)</span>
+                            <span class="amount" id="sPkgCost">₹0</span>
+                        </div>
+                        <div class="price-row" id="sThemeRow" style="display:none;color:var(--accent-gold);">
+                            <span>Theme (<span id="sThemeName">–</span>)</span>
+                            <span class="amount" id="sThemeCost">₹3,500</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Add-ons (<span id="sAddonCount">0</span> items)</span>
+                            <span class="amount" id="sAddonCost">₹0</span>
+                        </div>
+                        <div class="price-row">
+                            <span>Equipment (<span id="sEquipCount">0</span> items)</span>
+                            <span class="amount" id="sEquipCost">₹0</span>
+                        </div>
+                        <div class="price-row" id="sInstallerRow" style="display:none;color:var(--accent-cyan);">
+                            <span>Extra Installers (<span id="sInstallerCount">1</span> total)</span>
+                            <span class="amount" id="sInstallerCost">₹0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total</span>
+                            <span class="amount" id="sTotal">₹0</span>
+                        </div>
+                        <div style="margin-top:16px;padding:10px;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.15);border-radius:10px;text-align:center;font-size:0.82rem;color:var(--text-muted);">
+                            ₹50 per guest · Theme +₹3,500
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Booking Success Overlay -->
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-box">
+            <div style="font-size:3.5rem;margin-bottom:12px;">🎉</div>
+            <h2 style="background:linear-gradient(135deg,#e94560,#ff9a3c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:1.8rem;">Booking Confirmed!</h2>
+            <p style="color:var(--text-secondary);margin:12px 0;">Your birthday party has been successfully booked! 🥳</p>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">Our decorator will arrive at your venue to set everything up.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="/dashboard" class="btn btn-primary">View My Bookings</a>
+                <a href="/" class="btn btn-secondary">Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div id="confettiBurst" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99999;overflow:hidden;"></div>
+
+    <script src="/js/game-sounds.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/themes.js"></script>
+    <script src="/js/quick-nav.js"></script>
+    <script>
+        // ── Auth ──────────────────────────────────────────
+        const token = localStorage.getItem('token');
+        const user  = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (token && user.username) {
+            document.getElementById('navAuthLinks').style.display = 'none';
+            document.getElementById('navDashLink').style.display  = '';
+            document.getElementById('navUserArea').style.display  = '';
+            document.getElementById('navUsername').textContent    = user.username;
+        }
+
+        // Set min date to tomorrow
+        const tmrw = new Date();
+        tmrw.setDate(tmrw.getDate() + 1);
+        document.getElementById('eventDate').min = tmrw.toISOString().split('T')[0];
+
+        // ── State ─────────────────────────────────────────
+        let selectedVenue        = '';
+        let selectedPackage      = '';
+        let selectedCartoonTheme = '';
+        let selectedAddons       = {};   // { id: { decoration:id, name, price, quantity } }
+        let allAddons            = [];
+
+        const packagePrices = { basic:1000, silver:2500, gold:5000, platinum:10000, custom:0 };
+        const packageNames  = { basic:'Basic', silver:'Silver', gold:'Gold', platinum:'Platinum', custom:'Custom' };
+
+        // ── Price Summary ──────────────────────────────────
+        function updateSummary() {
+            const guests   = parseInt(document.getElementById('guestCount').value) || 0;
+            const installers = parseInt(document.getElementById('installerCount').value) || 1;
+            const gCost    = guests * 50;
+            const instCost = (installers - 1) * 500;
+            const pkgCost  = packagePrices[selectedPackage] || 0;
+            const themeCost = selectedCartoonTheme ? 3500 : 0;
+
+            let addonCost = 0, addonCount = 0, equipCost = 0, equipCount = 0;
+            Object.values(selectedAddons).forEach(a => {
+                const item = allAddons.find(x => x._id === a.decoration);
+                if (item && item.category === 'equipment') {
+                    equipCost  += a.price * a.quantity;
+                    equipCount += a.quantity;
+                } else {
+                    addonCost  += a.price * a.quantity;
+                    addonCount += a.quantity;
+                }
+            });
+
+            const total = gCost + pkgCost + themeCost + addonCost + equipCost + instCost;
+
+            document.getElementById('sGuests').textContent    = guests;
+            document.getElementById('sGuestCost').textContent = '₹' + gCost.toLocaleString('en-IN');
+            document.getElementById('sPkg').textContent       = packageNames[selectedPackage] || '–';
+            document.getElementById('sPkgCost').textContent   = '₹' + pkgCost.toLocaleString('en-IN');
+            document.getElementById('sAddonCount').textContent = addonCount;
+            document.getElementById('sAddonCost').textContent  = '₹' + addonCost.toLocaleString('en-IN');
+            document.getElementById('sEquipCount').textContent = equipCount;
+            document.getElementById('sEquipCost').textContent  = '₹' + equipCost.toLocaleString('en-IN');
+            
+            const instRow = document.getElementById('sInstallerRow');
+            if (installers > 1) {
+                document.getElementById('sInstallerCount').textContent = installers;
+                document.getElementById('sInstallerCost').textContent = '₹' + instCost.toLocaleString('en-IN');
+                instRow.style.display = 'flex';
+            } else {
+                instRow.style.display = 'none';
+            }
+
+            document.getElementById('sTotal').textContent      = '₹' + total.toLocaleString('en-IN');
+
+            // Theme row
+            const themeRow = document.getElementById('sThemeRow');
+            if (selectedCartoonTheme) {
+                const t = (window.CARTOON_THEMES || []).find(x => x.id === selectedCartoonTheme);
+                document.getElementById('sThemeName').textContent = t ? t.name : 'Selected';
+                themeRow.style.display = 'flex';
+            } else {
+                themeRow.style.display = 'none';
+            }
+        }
+
+        document.getElementById('guestCount').addEventListener('input', updateSummary);
+        document.getElementById('installerCount').addEventListener('change', updateSummary);
+
+        // ── Venue ─────────────────────────────────────────
+        function selectVenue(el) {
+            SFX.click();
+            document.querySelectorAll('.venue-card').forEach(v => v.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedVenue = el.dataset.venue;
+            document.getElementById('venue').value = selectedVenue;
+            document.getElementById('customVenueGroup').style.display = selectedVenue === 'custom' ? 'block' : 'none';
+            updateSummary();
+        }
+
+        // ── Packages ──────────────────────────────────────
+        async function loadPackages() {
+            try {
+                const res  = await fetch('/api/decorations/packages');
+                const data = await res.json();
+                if (!data.success) return;
+                const pkgs = data.packages;
+                const order = ['basic','silver','gold','platinum'];
+
+                document.getElementById('packageSelect').innerHTML = order.map(key => {
+                    const p = pkgs[key];
+                    return `<div class="pkg-card" data-package="${key}" onclick="selectPackage(this)">
+                        <div class="pkg-icon">${p.icon}</div>
+                        <div class="pkg-name">${p.name}</div>
+                        <div class="pkg-price">₹${p.price.toLocaleString('en-IN')}</div>
+                        <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">${p.description}</p>
+                    </div>`;
+                }).join('') + `<div class="pkg-card" data-package="custom" onclick="selectPackage(this)">
+                    <div class="pkg-icon">🎨</div>
+                    <div class="pkg-name">Custom Setup</div>
+                    <div class="pkg-price">₹0</div>
+                    <p style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Just add-ons, no package</p>
+                </div>`;
+
+                const params = new URLSearchParams(window.location.search);
+                const pre = params.get('package');
+                if (pre) {
+                    const el = document.querySelector(`[data-package="${pre}"]`);
+                    if (el) selectPackage(el);
+                }
+            } catch(e) { console.error('Packages error:', e); }
+        }
+
+        function selectPackage(el) {
+            SFX.click();
+            document.querySelectorAll('#packageSelect .pkg-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPackage = el.dataset.package;
+            document.getElementById('packageType').value = selectedPackage;
+            updateSummary();
+        }
+
+        // ── Themes ────────────────────────────────────────
+        function renderThemeGrid(themes) {
+            if (!themes || !themes.length) {
+                document.getElementById('themeGrid').innerHTML = '<div style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:20px;">No themes found.</div>';
+                return;
+            }
+            document.getElementById('themeGrid').innerHTML = themes.map(t => `
+                <div class="theme-chip ${selectedCartoonTheme === t.id ? 'selected' : ''}" id="chip-${t.id}" onclick="selectTheme('${t.id}')">
+                    ${selectedCartoonTheme === t.id ? '<span class="theme-chip-badge">✓</span>' : ''}
+                    <span class="theme-chip-emoji">${t.emoji}</span>
+                    <div class="theme-chip-name">${t.name}</div>
+                    <div style="font-size:0.65rem;color:var(--text-muted);">${t.tag}</div>
+                </div>`).join('');
+        }
+
+        function filterThemes(q) {
+            const all = window.CARTOON_THEMES || [];
+            const filtered = q ? all.filter(t => t.name.toLowerCase().includes(q.toLowerCase()) || t.tag.toLowerCase().includes(q.toLowerCase())) : all;
+            renderThemeGrid(filtered);
+        }
+
+        function selectTheme(id) {
+            SFX.click();
+            selectedCartoonTheme = (selectedCartoonTheme === id) ? '' : id;
+            renderThemeGrid(window.CARTOON_THEMES || []);
+
+            const bar = document.getElementById('selectedThemeBar');
+            if (selectedCartoonTheme) {
+                const t = (window.CARTOON_THEMES || []).find(x => x.id === selectedCartoonTheme);
+                document.getElementById('selectedThemeLabel').textContent = `${t ? t.emoji : ''} ${t ? t.name : ''} — ₹3,500`;
+                bar.style.display = 'flex';
+            } else {
+                bar.style.display = 'none';
+            }
+            updateSummary();
+        }
+
+        function clearTheme() { selectTheme(selectedCartoonTheme); }
+
+        // ── Add-ons ───────────────────────────────────────
+        async function loadAddons() {
+            try {
+                const res  = await fetch('/api/decorations/addons');
+                const data = await res.json();
+                if (data.success && data.addons) {
+                    allAddons = data.addons;
+                    renderAddons('all');
+                } else {
+                    document.getElementById('addonsList').innerHTML    = '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:20px;">No add-ons available.</p>';
+                    document.getElementById('equipmentList').innerHTML = '';
+                }
+            } catch(e) {
+                console.error('Add-ons error:', e);
+            }
+        }
+
+        function addonCard(a) {
+            const s   = selectedAddons[a._id];
+            const qty = s ? s.quantity : 0;
+            return `<div class="addon-card ${qty > 0 ? 'selected' : ''}" id="ac-${a._id}">
+                <div class="addon-emoji">${a.image || '🎁'}</div>
+                <div class="addon-name">${a.name}</div>
+                <div class="addon-desc">${a.description}</div>
+                <div class="addon-price">₹${a.price.toLocaleString('en-IN')}</div>
+                <div class="qty-ctrl">
+                    <button class="qty-btn minus" type="button" onclick="changeQty('${a._id}','${a.name.replace(/'/g,"\\'")}',${a.price},-1)">−</button>
+                    <span class="qty-val">${qty}</span>
+                    <button class="qty-btn plus" type="button" onclick="changeQty('${a._id}','${a.name.replace(/'/g,"\\'")}',${a.price},1)">+</button>
+                </div>
+            </div>`;
+        }
+
+        function renderAddons(cat) {
+            const nonEquip = allAddons.filter(a => a.category !== 'equipment');
+            const equip    = allAddons.filter(a => a.category === 'equipment');
+            const filtered = cat === 'all' ? nonEquip : nonEquip.filter(a => a.category === cat);
+
+            document.getElementById('addonsList').innerHTML   = filtered.length ? filtered.map(addonCard).join('') : '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:20px;">No items in this category.</p>';
+            document.getElementById('equipmentList').innerHTML = equip.length   ? equip.map(addonCard).join('')    : '<p style="color:var(--text-muted);grid-column:1/-1;text-align:center;padding:20px;">No equipment yet.</p>';
+        }
+
+        function changeQty(id, name, price, delta) {
+            SFX.click();
+            if (!selectedAddons[id]) selectedAddons[id] = { decoration:id, name, price, quantity:0 };
+            selectedAddons[id].quantity = Math.max(0, selectedAddons[id].quantity + delta);
+            if (selectedAddons[id].quantity === 0) delete selectedAddons[id];
+            const activeBtn = document.querySelector('#addonFilter .cat-btn.active');
+            renderAddons(activeBtn ? activeBtn.dataset.cat : 'all');
+            updateSummary();
+        }
+
+        document.getElementById('addonFilter').addEventListener('click', e => {
+            const btn = e.target.closest('.cat-btn');
+            if (!btn) return;
+            document.querySelectorAll('#addonFilter .cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAddons(btn.dataset.cat);
+        });
+
+        // ── Payment ───────────────────────────────────────
+        function selectPayment(method) {
+            document.getElementById('paymentMethod').value = method;
+            document.getElementById('pay-cod').classList.toggle('selected', method === 'cash-on-delivery');
+            document.getElementById('pay-upi').classList.toggle('selected', method === 'upi');
+            document.getElementById('upiQrSection').style.display = method === 'upi' ? 'block' : 'none';
+        }
+
+        // ── Submit ────────────────────────────────────────
+        document.getElementById('bookingForm').addEventListener('submit', async e => {
+            e.preventDefault();
+
+            if (!token) {
+                showToast('Please log in to create a booking', 'error');
+                setTimeout(() => window.location.href = '/login', 1500);
+                return;
+            }
+            if (!selectedVenue)   { showToast('Please select a venue', 'error'); return; }
+            if (!selectedPackage) { showToast('Please select a package', 'error'); return; }
+
+            const btn = document.getElementById('submitBooking');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Creating booking…';
+
+            const decorations = Object.values(selectedAddons).map(a => ({ decoration:a.decoration, quantity:a.quantity }));
+
+            const guests    = parseInt(document.getElementById('guestCount').value) || 0;
+            const pkgCost   = packagePrices[selectedPackage] || 0;
+            const themeCost = selectedCartoonTheme ? 3500 : 0;
+            const addonSum  = Object.values(selectedAddons).reduce((s,a) => s + a.price * a.quantity, 0);
+            const totalAmount = guests * 50 + pkgCost + themeCost + addonSum;
+
+            const payload = {
+                birthdayPerson:      document.getElementById('birthdayPerson').value,
+                eventDate:           document.getElementById('eventDate').value,
+                eventTime:           document.getElementById('eventTime').value,
+                venue:               selectedVenue,
+                venueAddress:        selectedVenue === 'custom' ? (document.getElementById('customVenueName').value || '') : selectedVenue,
+                installationAddress: document.getElementById('installationAddress').value,
+                guestCount:          guests,
+                packageType:         selectedPackage,
+                selectedDecorations: decorations,
+                cakeType:            document.getElementById('cakeType').value,
+                specialNotes:        document.getElementById('specialNotes').value,
+                paymentMethod:       document.getElementById('paymentMethod').value,
+                theme:               selectedCartoonTheme || '',
+                installerCount:      parseInt(document.getElementById('installerCount').value) || 1,
+                totalAmount
+            };
+
+            try {
+                const res  = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type':'application/json', Authorization:`Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    SFX.win();
+                    launchConfetti();
+                    document.getElementById('confirmOverlay').classList.add('active');
+                } else {
+                    showToast(data.message || 'Booking failed', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '🎂 Confirm Booking';
+                }
+            } catch(err) {
+                showToast('Network error. Please try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '🎂 Confirm Booking';
+            }
+        });
+
+        // ── Celebration Sound ─────────────────────────────
+        function playCelebrationSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [
+                    [523,0.00,0.18],[523,0.18,0.09],[587,0.27,0.27],[523,0.54,0.27],
+                    [698,0.81,0.27],[659,1.08,0.45],[523,1.62,0.18],[523,1.80,0.09],
+                    [587,1.89,0.27],[523,2.16,0.27],[784,2.43,0.27],[698,2.70,0.54]
+                ];
+                notes.forEach(([freq, start, dur]) => {
+                    const osc  = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.35, ctx.currentTime + start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+                    osc.start(ctx.currentTime + start);
+                    osc.stop(ctx.currentTime + start + dur);
+                });
+            } catch(e) {}
+        }
+
+        // ── Confetti ──────────────────────────────────────
+        function launchConfetti() {
+            const burst = document.getElementById('confettiBurst');
+            burst.style.display = 'block';
+            burst.innerHTML = '';
+            const colors = ['#e94560','#ffd93d','#6bcb77','#4d96ff','#ff69b4','#b450ff','#ff9a3c','#00e5ff'];
+            const shapes = ['50%','2px','0'];
+            for (let i = 0; i < 150; i++) {
+                const p     = document.createElement('div');
+                p.className = 'confetti-piece';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const size  = Math.random() * 12 + 5;
+                const dur   = (Math.random() * 2.5 + 1.5).toFixed(2);
+                const delay = (Math.random() * 1.0).toFixed(2);
+                p.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;background:${color};border-radius:${shape};animation-duration:${dur}s;animation-delay:${delay}s;`;
+                burst.appendChild(p);
+            }
+            setTimeout(() => { burst.style.display = 'none'; burst.innerHTML = ''; }, 5000);
+        }
+
+
+        // ── Init ──────────────────────────────────────────
+        loadPackages();
+        loadAddons();
+        setTimeout(() => renderThemeGrid(window.CARTOON_THEMES || []), 150);
+    </script>
+    <script src="/js/ai-bot.js"></script>
+</body>
+</html>

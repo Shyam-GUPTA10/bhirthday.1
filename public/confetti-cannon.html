@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Confetti Cannon 🎉 | Birthday Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #030312;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #gameCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            cursor: crosshair;
+        }
+
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 8px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 82px;
+        }
+
+        .hud-lbl {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.45);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hud-v {
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        #scoreHud .hud-v {
+            color: #ffd93d;
+        }
+
+        #ammoHud .hud-v {
+            color: #4d96ff;
+        }
+
+        #comboHud .hud-v {
+            color: #ff6bcb;
+        }
+
+        .score-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 400;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-shadow: 0 0 12px currentColor;
+            animation: spopAnim 0.85s cubic-bezier(.23, 1, .32, 1) forwards;
+        }
+
+        @keyframes spopAnim {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(.7);
+            }
+
+            40% {
+                opacity: 1;
+                transform: translateY(-25px) scale(1.4);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-70px) scale(1);
+            }
+        }
+
+        #overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(3, 3, 18, 0.92);
+            z-index: 200;
+            gap: 18px;
+            backdrop-filter: blur(16px);
+            text-align: center;
+        }
+
+        #overlay.hidden {
+            display: none;
+        }
+
+        .ov-icon {
+            font-size: 6rem;
+            animation: iconB 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes iconB {
+            0% {
+                transform: scale(1) rotate(-5deg);
+            }
+
+            100% {
+                transform: scale(1.14) rotate(5deg);
+            }
+        }
+
+        .ov-title {
+            font-size: 3.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #08f7fe, #b450ff, #e94560);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ov-sub {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.05rem;
+            max-width: 420px;
+            line-height: 1.6;
+        }
+
+        .big-btn {
+            padding: 17px 52px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #b450ff, #4d96ff);
+            color: #fff;
+            box-shadow: 0 10px 36px rgba(180, 80, 255, 0.55);
+            margin: 6px;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .big-btn:hover {
+            transform: scale(1.07);
+            filter: brightness(1.15);
+        }
+
+        .sec-btn {
+            background: rgba(180, 80, 255, 0.12);
+            border: 1px solid rgba(180, 80, 255, 0.3);
+            color: #d580ff;
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin: 6px;
+        }
+
+        .sec-btn:hover {
+            background: rgba(180, 80, 255, 0.3);
+            color: #fff;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ffd93d;
+            text-shadow: 0 0 30px rgba(255, 217, 61, 0.8);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 70px;
+            left: 16px;
+            z-index: 300;
+            background: rgba(180, 80, 255, 0.18);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(180, 80, 255, 0.45);
+            color: #d580ff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(180, 80, 255, 0.4);
+            transform: translateX(-5px);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="gameCanvas"></canvas>
+    <a href="/game" class="back-btn">← Game Zone</a>
+    <div id="hud">
+        <div class="hud-pill" id="scoreHud">
+            <div class="hud-lbl">⭐ Score</div>
+            <div class="hud-v" id="scoreEl">0</div>
+        </div>
+        <div class="hud-pill" id="comboHud">
+            <div class="hud-lbl">💥 Combo</div>
+            <div class="hud-v" id="comboEl">x1</div>
+        </div>
+        <div class="hud-pill" id="ammoHud">
+            <div class="hud-lbl">🎯 Ammo</div>
+            <div class="hud-v" id="ammoEl">30</div>
+        </div>
+    </div>
+    <div id="overlay">
+        <div class="ov-icon">🎉</div>
+        <div class="ov-title">Confetti Cannon!</div>
+        <div class="ov-sub">Click or tap to shoot the floating balloons!<br>Hit combos for massive bonus points. Each
+            hit gives +2 ammo!</div>
+        <button class="big-btn" onclick="startGame()">▶ Fire Cannon!</button>
+        <a href="/game" class="sec-btn">← Back to Games</a>
+    </div>
+    <script>
+        const bgCv = document.getElementById('bgCanvas'), bgCtx = bgCv.getContext('2d');
+        const cv = document.getElementById('gameCanvas'), ctx = cv.getContext('2d');
+        let W, H;
+        function resize() { W = cv.width = bgCv.width = window.innerWidth; H = cv.height = bgCv.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+
+        /* BG */
+        const SCOLS = ['#b450ff', '#4d96ff', '#e94560', '#ffd93d', '#6bcb77'];
+        const stars = Array.from({ length: 100 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + 0.2, ph: Math.random() * Math.PI * 2, c: SCOLS[Math.floor(Math.random() * SCOLS.length)], sp: Math.random() * 0.2 + 0.05 }));
+        let bgT = 0;
+        function drawBG() {
+            bgT += 0.012; bgCtx.clearRect(0, 0, W, H);
+            const g = bgCtx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#030312'); g.addColorStop(.5, '#080325'); g.addColorStop(1, '#030312'); bgCtx.fillStyle = g; bgCtx.fillRect(0, 0, W, H);
+            [[W * .15, H * .3, 300, 'rgba(180,80,255,0.08)'], [W * .85, H * .7, 250, 'rgba(77,150,255,0.07)']].forEach(([x, y, r, c]) => { const gr = bgCtx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'transparent'); bgCtx.fillStyle = gr; bgCtx.fillRect(0, 0, W, H); });
+            stars.forEach(s => { const a = 0.2 + 0.8 * Math.abs(Math.sin(bgT + s.ph)); bgCtx.globalAlpha = a; bgCtx.fillStyle = s.c; bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill(); s.y += s.sp; if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; } });
+            bgCtx.globalAlpha = 1; requestAnimationFrame(drawBG);
+        }
+        drawBG();
+
+        /* Game */
+        const COLORS = ['#e94560', '#ffd93d', '#6bcb77', '#4d96ff', '#b450ff', '#ff9a3c', '#22d3ee', '#ff69b4'];
+        let bullets = [], balloons = [], particles = [], score = 0, ammo = 30, combo = 1, comboTimer, gameOn = false, spawnT = 0, animId;
+
+        function startGame() {
+            document.getElementById('overlay').classList.add('hidden');
+            bullets = []; balloons = []; particles = []; score = 0; ammo = 30; combo = 1; spawnT = 0; gameOn = true;
+            document.getElementById('scoreEl').textContent = '0';
+            document.getElementById('ammoEl').textContent = '30';
+            document.getElementById('comboEl').textContent = 'x1';
+            cancelAnimationFrame(animId); loop();
+        }
+
+        /* Cannon aim line */
+        let mouseX = W / 2, mouseY = H / 2;
+        cv.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+        cv.addEventListener('mousedown', e => { shoot(e.clientX, e.clientY); });
+        cv.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0]; shoot(t.clientX, t.clientY); }, { passive: false });
+        cv.addEventListener('touchmove', e => { const t = e.touches[0]; mouseX = t.clientX; mouseY = t.clientY; }, { passive: true });
+
+        function shoot(tx, ty) {
+            if (!gameOn || ammo <= 0) return;
+            ammo--; document.getElementById('ammoEl').textContent = ammo;
+            const cx = W / 2, cy = H - 40;
+            const angle = Math.atan2(ty - cy, tx - cx);
+            const spd = 18;
+            bullets.push({ x: cx, y: cy, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, r: 8, trail: [] });
+        }
+
+        function spawnBalloon() {
+            const r = 35 + Math.random() * 25;
+            const x = Math.random() * (W - 200) + 100;
+            balloons.push({ x, y: H + r, vx: (Math.random() - 0.5) * 2.5, vy: -2.5 - Math.random() * 3, r, col: COLORS[Math.floor(Math.random() * COLORS.length)], wobble: Math.random() * Math.PI * 2, wobbleSpd: 0.04 + Math.random() * 0.03 });
+        }
+
+        function burstParticles(x, y, col) {
+            for (let i = 0; i < 18; i++) {
+                const angle = (i / 18) * Math.PI * 2;
+                const spd = 5 + Math.random() * 8;
+                particles.push({ x, y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd - 2, r: 5 + Math.random() * 5, life: 1, c: COLORS[Math.floor(Math.random() * COLORS.length)] });
+            }
+        }
+
+        function showPop(x, y, text, color) {
+            const el = document.createElement('div'); el.className = 'score-pop';
+            el.textContent = text; el.style.color = color || '#ffd93d'; el.style.left = x + 'px'; el.style.top = y + 'px';
+            document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+        }
+
+        function loop() {
+            if (!gameOn) return;
+            ctx.clearRect(0, 0, W, H);
+            spawnT++; if (spawnT % Math.max(18, 75 - Math.floor(score / 20)) === 0) spawnBalloon();
+
+            /* Cannon base */
+            const cx = W / 2, cy = H - 20;
+            const angle = Math.atan2(mouseY - cy, mouseX - cx);
+            // Aim line
+            ctx.globalAlpha = 0.2;
+            ctx.setLineDash([8, 12]);
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * 200, cy + Math.sin(angle) * 200); ctx.stroke();
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+            // Base
+            ctx.shadowColor = 'rgba(180,80,255,0.8)'; ctx.shadowBlur = 25;
+            const cg = ctx.createLinearGradient(cx - 50, cy, cx + 50, cy);
+            cg.addColorStop(0, '#b450ff'); cg.addColorStop(0.5, '#4d96ff'); cg.addColorStop(1, '#b450ff');
+            ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(cx, cy, 50, 22, 0, 0, Math.PI * 2); ctx.fill();
+            // Barrel
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle); ctx.fillRect(0, -7, 55, 14);
+            ctx.shadowBlur = 0; ctx.restore(); ctx.shadowBlur = 0;
+
+            /* Particles */
+            particles = particles.filter(p => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= 0.038;
+                if (p.life <= 0) return false;
+                ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
+                return true;
+            }); ctx.globalAlpha = 1;
+
+            /* Bullets + hit detection */
+            bullets = bullets.filter(b => {
+                b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 10) b.trail.shift();
+                // Trail
+                b.trail.forEach((tp, i) => { ctx.globalAlpha = (i / b.trail.length) * 0.5; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tp.x, tp.y, b.r * (i / b.trail.length) * 0.6, 0, Math.PI * 2); ctx.fill(); });
+                ctx.globalAlpha = 1;
+                b.x += b.vx; b.y += b.vy;
+                // Bullet glow
+                ctx.shadowColor = '#fff'; ctx.shadowBlur = 15;
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+                // Hit
+                for (let j = balloons.length - 1; j >= 0; j--) {
+                    const bl = balloons[j]; const dx = b.x - bl.x, dy = b.y - bl.y;
+                    if (dx * dx + dy * dy < (bl.r + b.r) * (bl.r + b.r)) {
+                        burstParticles(bl.x, bl.y, bl.col);
+                        balloons.splice(j, 1);
+                        clearTimeout(comboTimer); combo = Math.min(combo + 1, 8);
+                        document.getElementById('comboEl').textContent = `x${combo}`;
+                        comboTimer = setTimeout(() => { combo = 1; document.getElementById('comboEl').textContent = 'x1'; }, 2000);
+                        const pts = 10 * combo; score += pts; ammo += 2;
+                        document.getElementById('scoreEl').textContent = score;
+                        document.getElementById('ammoEl').textContent = ammo;
+                        showPop(bl.x, bl.y, `+${pts}`, bl.col);
+                        return false;
+                    }
+                }
+                return b.x > 0 && b.x < W && b.y > -50 && b.y < H + 50;
+            });
+
+            /* Balloons */
+            balloons.forEach(bl => {
+                bl.x += bl.vx; bl.y += bl.vy;
+                bl.wobble += bl.wobbleSpd;
+                const wx = bl.x + Math.sin(bl.wobble) * 5;
+                ctx.shadowColor = bl.col; ctx.shadowBlur = 12;
+                ctx.fillStyle = bl.col;
+                ctx.beginPath(); ctx.ellipse(wx, bl.y, bl.r * 0.82, bl.r, 0, 0, Math.PI * 2); ctx.fill();
+                // Shine
+                ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.beginPath(); ctx.ellipse(wx - bl.r * 0.28, bl.y - bl.r * 0.3, bl.r * 0.22, bl.r * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+                // String
+                ctx.strokeStyle = bl.col; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(wx, bl.y + bl.r); ctx.lineTo(wx, bl.y + bl.r + 20); ctx.stroke();
+            });
+            balloons = balloons.filter(b => b.y > -100);
+
+            if (ammo <= 0 && bullets.length === 0) { endGame(); return; }
+            animId = requestAnimationFrame(loop);
+        }
+
+        function endGame() {
+            gameOn = false; cancelAnimationFrame(animId);
+            const ov = document.getElementById('overlay'); ov.className = '';
+            ov.innerHTML = `<div class="ov-icon" style="animation:none">🏆</div><div class="ov-title">Ammo Out!</div><div class="final-score">${score} pts</div><div class="ov-sub">Best combo: <b style="color:#ff6bcb">x${combo}</b> — amazing shooting!</div><button class="big-btn" onclick="startGame()">🔄 Play Again</button><a href="/game" class="sec-btn">← Game Zone</a>`;
+        }
+    </script>
+</body>
+
+</html>

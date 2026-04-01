@@ -1,0 +1,23 @@
+# Don't deploy these to Vercel
+node_modules/
+.env
+*.log
+*.zip
+*.backup
+Dockerfile
+.dockerignore
+.railwayignore
+debug_admin.js
+screenshot.js
+fix_images.js
+append_themes.js
+patch_themes.js
+update_character_images.js
+seed.js
+seedDecorations.js
+seed_equipment.js
+seed_admin.js
+err.txt
+models.txt
+modal_open.png
+birthday-planner.zip

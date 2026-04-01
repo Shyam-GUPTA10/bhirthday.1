@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Create your Birthday Planner account. Sign up with email verification to start planning your perfect birthday party.">
+    <title>Register - Birthday Planner 🎂</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="glass-card auth-card">
+            <div class="auth-header">
+                <span class="logo">🎂</span>
+                <h2>Create Account</h2>
+                <p>Join us and start planning amazing birthday parties!</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">👤</span>
+                        <input type="text" id="username" name="username" class="form-control"
+                            placeholder="Choose a username" required minlength="3">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">College Email Address *</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">📧</span>
+                        <input type="email" id="email" name="email" class="form-control"
+                            placeholder="your_name@pvppcoe.ac.in" pattern=".*@pvppcoe\.ac\.in$"
+                            title="Please use your @pvppcoe.ac.in email address" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">🔒</span>
+                        <input type="password" id="password" name="password" class="form-control"
+                            placeholder="Min 6 characters" required minlength="6">
+                    </div>
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                        <div class="strength-bar"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon">🔒</span>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                            placeholder="Confirm your password" required>
+                    </div>
+                </div>
+
+                <!-- Phone OTP Section -->
+                <div class="form-group">
+                    <label class="form-label" for="phone">📱 Phone Number <span
+                            style="font-size:0.8rem; color: var(--text-muted);">(Optional, for SMS
+                            alerts)</span></label>
+                    <div style="display: flex; gap: 8px;">
+                        <div class="input-icon-wrapper" style="flex: 1;">
+                            <span class="icon">+91</span>
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                placeholder="10-digit mobile number" maxlength="10" style="padding-left: 48px;">
+                        </div>
+                        <button type="button" id="sendPhoneOtpBtn" class="btn btn-secondary"
+                            style="white-space: nowrap; padding: 0 14px;" onclick="sendPhoneOTP()">Send OTP</button>
+                    </div>
+                </div>
+
+                <!-- OTP Input (hidden until OTP is sent) -->
+                <div class="form-group" id="phoneOtpGroup" style="display: none;">
+                    <label class="form-label" for="phoneOtp">Enter SMS OTP</label>
+                    <div style="display: flex; gap: 8px;">
+                        <div class="input-icon-wrapper" style="flex: 1;">
+                            <span class="icon">🔢</span>
+                            <input type="text" id="phoneOtp" class="form-control" placeholder="6-digit OTP"
+                                maxlength="6" style="letter-spacing: 6px; font-size: 1.2rem; text-align: center;">
+                        </div>
+                        <button type="button" id="verifyPhoneOtpBtn" class="btn btn-primary"
+                            style="white-space: nowrap; padding: 0 14px;" onclick="verifyPhoneOTP()">Verify</button>
+                    </div>
+                    <span id="phoneVerifiedBadge"
+                        style="display:none; color: #2ecc71; font-size: 0.85rem; margin-top: 6px; display: none;">✅
+                        Phone verified!</span>
+                    <span id="phoneOtpTimer"
+                        style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: block;"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">
+                    Create Account →
+                </button>
+            </form>
+
+            <div class="auth-footer"
+                style="margin-top: 24px; text-align: center; border-top: 1px solid var(--border-color); padding-top: 24px;">
+                Already have an account? <a href="/login"
+                    style="color: var(--primary); font-weight: 700; text-decoration: none; margin-left: 5px; border-bottom: 2px solid rgba(139, 92, 246, 0.3); transition: all 0.2s;">Log
+                    in here</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Password strength indicator
+        document.getElementById('password').addEventListener('input', function () {
+            const val = this.value;
+            const bars = document.querySelectorAll('.strength-bar');
+            let strength = 0;
+
+            if (val.length >= 6) strength++;
+            if (val.length >= 8) strength++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) strength++;
+            if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) strength++;
+
+            bars.forEach((bar, i) => {
+                bar.classList.remove('active', 'weak', 'medium', 'strong');
+                if (i < strength) {
+                    bar.classList.add('active');
+                    if (strength <= 1) bar.classList.add('weak');
+                    else if (strength <= 2) bar.classList.add('medium');
+                    else bar.classList.add('strong');
+                }
+            });
+        });
+
+        // Register form
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value.trim();
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader"></span> Creating account...';
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, phone, isPhoneVerified })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    // Store email for OTP page
+                    sessionStorage.setItem('verifyEmail', email);
+                    setTimeout(() => {
+                        window.location.href = '/verify-otp';
+                    }, 1500);
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Create Account →';
+                }
+            } catch (err) {
+                showToast('Network error. Please try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Create Account →';
+            }
+        });
+
+        // Phone OTP Handling
+        let phoneOtpTimerInterval;
+        let isPhoneVerified = false;
+
+        async function sendPhoneOTP() {
+            const phone = document.getElementById('phone').value.trim();
+            if (!phone || phone.length < 10) {
+                return showToast('Please enter a valid 10-digit phone number', 'error');
+            }
+
+            const btn = document.getElementById('sendPhoneOtpBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader" style="width:12px;height:12px;border-width:2px;"></span>';
+
+            try {
+                const res = await fetch('/api/auth/send-phone-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast('SMS OTP Sent!', 'success');
+                    document.getElementById('phoneOtpGroup').style.display = 'block';
+
+                    // Start 60s cooldown
+                    let timeLeft = 60;
+                    btn.innerHTML = `Wait ${timeLeft}s`;
+                    document.getElementById('phoneOtpTimer').textContent = `OTP expires in 10 minutes`;
+
+                    phoneOtpTimerInterval = setInterval(() => {
+                        timeLeft--;
+                        btn.innerHTML = `Wait ${timeLeft}s`;
+                        if (timeLeft <= 0) {
+                            clearInterval(phoneOtpTimerInterval);
+                            btn.innerHTML = 'Resend OTP';
+                            btn.disabled = false;
+                        }
+                    }, 1000);
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Send OTP';
+                }
+            } catch (err) {
+                showToast('Failed to send SMS OTP', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Send OTP';
+            }
+        }
+
+        async function verifyPhoneOTP() {
+            const phone = document.getElementById('phone').value.trim();
+            const otp = document.getElementById('phoneOtp').value.trim();
+
+            if (!otp || otp.length < 6) {
+                return showToast('Please enter the 6-digit OTP', 'error');
+            }
+
+            const btn = document.getElementById('verifyPhoneOtpBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader" style="width:12px;height:12px;border-width:2px;"></span>';
+
+            try {
+                const res = await fetch('/api/auth/verify-phone-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    isPhoneVerified = true;
+                    clearInterval(phoneOtpTimerInterval);
+                    document.getElementById('phoneOtpGroup').style.display = 'none';
+                    document.getElementById('sendPhoneOtpBtn').style.display = 'none';
+                    document.getElementById('phone').readOnly = true;
+                    document.getElementById('phoneVerifiedBadge').style.display = 'block';
+                    showToast('Phone number verified! ✅', 'success');
+                } else {
+                    showToast(data.message, 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Verify';
+                }
+            } catch (err) {
+                showToast('Verification failed. Try again.', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Verify';
+            }
+        }
+    </script>
+</body>
+
+</html>

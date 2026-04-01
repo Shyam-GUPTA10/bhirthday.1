@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><title>World Trivia 🌍 | Birthday Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#050510;display:flex;align-items:center;justify-content:center;min-height:100vh;color:#fff;overflow:hidden;}
+.box{background:linear-gradient(145deg,rgba(30,30,74,0.9),rgba(15,15,35,0.9));border:1px solid rgba(180,80,255,0.3);border-radius:24px;padding:40px;width:90%;max-width:600px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);backdrop-filter:blur(20px);}
+h1{font-size:2rem;margin-bottom:20px;color:#ffd93d;}
+p{font-size:1.2rem;margin-bottom:30px;color:var(--text-secondary);}
+.opts{display:flex;flex-direction:column;gap:12px;}
+.opt{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);padding:16px;border-radius:16px;font-size:1.1rem;cursor:pointer;transition:all 0.2s;font-weight:700;}
+.opt:hover{background:rgba(180,80,255,0.2);border-color:#b450ff;}
+.opt.correct{background:#6bcb77!important;color:#000;border-color:#6bcb77;}
+.opt.wrong{background:#e94560!important;color:#fff;border-color:#e94560;}
+.btn{margin-top:20px;padding:12px 30px;border-radius:30px;border:none;background:linear-gradient(135deg,#b450ff,#4d96ff);color:#fff;font-weight:700;font-size:1.1rem;cursor:pointer;display:none;box-shadow:0 5px 20px rgba(180,80,255,0.4);}
+.score{font-size:1.2rem;font-weight:bold;margin-bottom:20px;display:none;}
+.back-btn{position:fixed;top:16px;left:16px;z-index:200;background:rgba(180,80,255,0.2);backdrop-filter:blur(8px);border:1px solid rgba(180,80,255,0.4);color:#fff;padding:10px 20px;border-radius:30px;text-decoration:none;font-size:0.9rem;font-weight:700;transition:all 0.3s;box-shadow:0 4px 15px rgba(180,80,255,0.2);}
+.back-btn:hover{background:rgba(180,80,255,0.4);transform:translateX(-5px);box-shadow:0 6px 20px rgba(180,80,255,0.4);}
+</style>
+</head>
+<body>
+<a href="/game" class="back-btn">← Game Zone</a>
+<div class="box">
+  <div class="score" id="scoreEl">Score: <span id="pts">0</span>/10</div>
+  <h1 id="question">World Birthday Trivia! 🌎</h1>
+  <p id="desc">Test your knowledge of birthday traditions from around the globe!</p>
+  <div class="opts" id="opts"></div>
+  <button class="btn" id="next" onclick="nextQ()">▶ Start Quiz</button>
+</div>
+
+<script src="/js/game-sounds.js"></script>
+<script>
+const qs = [
+  {q:"Which country pulls the earlobes of the birthday person, once for each year?", a:["Brazil","Russia","Italy","Mexico"], c:0},
+  {q:"Where is it common to serve 'Fairy Bread' at a birthday party?", a:["England","USA","Australia","Canada"], c:2},
+  {q:"In which country are long noodles eaten for a long life on birthdays?", a:["Japan","China","Korea","Vietnam"], c:1},
+  {q:"What food is traditionally eaten on a 1st birthday in South Korea?", a:["Seaweed soup","Rice cakes","Kimchi","Pancakes"], c:0},
+  {q:"In Mexico, what item is smashed to release candy on a birthday?", a:["Pinata","Balloon","Cake","Pot"], c:0},
+  {q:"Where might you receive 'bumps' (being lifted and dropped) for your birthday?", a:["UK","France","Germany","Spain"], c:0},
+  {q:"Which country smears butter on the nose of the birthday person?", a:["Scotland","Ireland","Canada","Wales"], c:2},
+  {q:"In Germany, what must a single person do on their 30th birthday?", a:["Drink 30 beers","Sweep the town hall steps","Plant a tree","Jump in a lake"], c:1},
+  {q:"A 'Quinceanera' celebrates which birthday for Latin American girls?", a:["13th","15th","16th","18th"], c:1},
+  {q:"Where is 'The Birthday Dirge' sometimes sung in jest?", a:["USA","Australia","UK","South Africa"], c:0}
+];
+
+let ci=-1, score=0;
+
+function nextQ(){
+  ci++; 
+  if(ci===0){
+    document.getElementById('scoreEl').style.display='block';
+    document.getElementById('next').textContent='Next Question';
+    SFX.ambient();
+  }
+  if(ci>=qs.length){
+    if(score >= 7) SFX.win(); else SFX.gameOver();
+    document.getElementById('question').textContent='Quiz Complete! 🏆';
+    document.getElementById('desc').textContent=`You scored ${score} out of 10!`;
+    document.getElementById('opts').innerHTML='';
+    document.getElementById('next').textContent='🔄 Play Again';
+    ci=-1; score=0;
+    return;
+  }
+  
+  document.getElementById('pts').textContent=score;
+  document.getElementById('question').textContent = qs[ci].q;
+  document.getElementById('desc').textContent = `Question ${ci+1} of 10`;
+  const opts = document.getElementById('opts');
+  opts.innerHTML='';
+  document.getElementById('next').style.display='none';
+  
+  qs[ci].a.forEach((opt,i)=>{
+    const b = document.createElement('div');
+    b.className='opt'; b.textContent=opt;
+    b.onclick=()=>check(i, b);
+    opts.appendChild(b);
+  });
+}
+
+function check(idx, btn){
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=null);
+  document.getElementById('next').style.display='inline-block';
+  SFX.click();
+  if(idx === qs[ci].c){
+    SFX.correct();
+    btn.classList.add('correct'); score++; document.getElementById('pts').textContent=score;
+  } else {
+    SFX.wrong();
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[qs[ci].c].classList.add('correct');
+  }
+}
+
+document.getElementById('next').style.display='inline-block';
+</script>
+</body>
+</html>

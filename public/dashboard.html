@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Your Birthday Planner dashboard. View, manage, and track all your party bookings in one place.">
+    <title>Dashboard - Birthday Planner 🎂</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="/" class="navbar-brand">
+                <span class="brand-icon">🎂</span>
+                <span>Birthday <span class="gradient-text">Planner</span></span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+            <ul class="navbar-nav" id="navMenu">
+                <li>
+                    <a href="#" class="nav-btn" id="navUsername">Profile</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="page-wrapper">
+        <div class="main-content">
+            <div class="container">
+                <!-- Dashboard Header -->
+                <div class="dashboard-header animate-in">
+                    <div>
+                        <h1 class="dashboard-welcome">Welcome, <span class="gradient-text" id="welcomeName">User</span>!
+                            🎉</h1>
+                        <p style="color: var(--text-secondary); margin-top: 4px;">Here's an overview of your birthday
+                            party bookings</p>
+                    </div>
+                    <a href="/booking" class="btn btn-primary">+ New Booking</a>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid stagger" id="statsGrid">
+                    <div class="card stat-card animate-in card-glow">
+                        <div class="stat-value gradient-text" id="statTotal">0</div>
+                        <div class="stat-label">Total Bookings</div>
+                    </div>
+                    <div class="card stat-card animate-in card-glow">
+                        <div class="stat-value" style="color: var(--accent-emerald);" id="statActive">0</div>
+                        <div class="stat-label">Active</div>
+                    </div>
+                    <div class="card stat-card animate-in card-glow">
+                        <div class="stat-value" style="color: var(--accent-cyan);" id="statCompleted">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="card stat-card animate-in card-glow">
+                        <div class="stat-value gold-text" id="statSpent">₹0</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div
+                    style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
+                    <h2>Your Bookings</h2>
+                    <div class="tab-toggle" id="bookingFilter">
+                        <button class="active" data-filter="all">All</button>
+                        <button data-filter="pending">Pending</button>
+                        <button data-filter="confirmed">Confirmed</button>
+                        <button data-filter="completed">Completed</button>
+                    </div>
+                </div>
+
+                <!-- Bookings List -->
+                <div class="bookings-list stagger" id="bookingsList">
+                    <!-- Loading state -->
+                    <div class="card" style="text-align: center; padding: 40px;">
+                        <div class="loader" style="width: 32px; height: 32px; border-width: 3px; margin: 0 auto;"></div>
+                        <p style="color: var(--text-muted); margin-top: 12px;">Loading your bookings...</p>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-icon">🎈</div>
+                    <h3>No bookings yet!</h3>
+                    <p>Start planning your next amazing birthday celebration.</p>
+                    <a href="/booking" class="btn btn-primary">Book Your First Party →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-bottom" style="border: none; padding: 0;">
+                    <p>© 2026 Birthday Planner. All rights reserved. Made with 🎂 & ❤️</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Cancel Booking Modal -->
+    <div class="modal-overlay" id="cancelModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Delete Booking</h3>
+                <button class="modal-close" onclick="closeCancelModal()">×</button>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">Are you sure you want to <strong>permanently
+                    delete</strong> this birthday party booking? This action cannot be undone.</p>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeCancelModal()">Keep it</button>
+                <button class="btn btn-danger" id="confirmCancelBtn" onclick="confirmCancel()">Yes, Delete
+                    Party</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal" style="text-align: center;">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button class="modal-close" onclick="closePaymentModal()">×</button>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">Scan to pay or use the deep-link below.</p>
+
+            <div
+                style="background: white; padding: 12px; border-radius: 12px; display: inline-block; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <img id="paymentQrCode" src="" alt="UPI QR Code" style="width: 180px; height: 180px;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <div class="gold-text" id="paymentAmountDisplay"
+                    style="font-size: 1.8rem; font-weight: 800; margin-bottom: 8px;">₹0</div>
+                <div style="color: var(--primary); font-family: monospace; font-size: 0.95rem;">9321407216@fam</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center;">
+                <a id="upiAppLink" href="#" class="btn btn-primary" style="width: 100%;">📱 Pay via UPI App</a>
+                <button class="btn btn-secondary" onclick="confirmPayment()" id="confirmPaymentBtn"
+                    style="width: 100%;">I have Paid</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/quick-nav.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        // Set welcome name
+        document.getElementById('welcomeName').textContent = user.username || 'User';
+        document.getElementById('navUsername').textContent = user.username || 'Profile';
+
+        let allBookings = [];
+        let cancelBookingId = null;
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/bookings/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('statTotal').textContent = data.stats.totalBookings;
+                    document.getElementById('statActive').textContent = data.stats.activeBookings;
+                    document.getElementById('statCompleted').textContent = data.stats.completedBookings;
+                    document.getElementById('statSpent').textContent = '₹' + data.stats.totalSpent.toLocaleString('en-IN');
+                }
+            } catch (err) {
+                console.error('Stats error:', err);
+            }
+        }
+
+        // Load bookings
+        async function loadBookings() {
+            try {
+                const res = await fetch('/api/bookings', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    allBookings = data.bookings;
+                    renderBookings(allBookings);
+                }
+            } catch (err) {
+                console.error('Bookings error:', err);
+                document.getElementById('bookingsList').innerHTML = `
+          <div class="card" style="text-align: center; padding: 40px;">
+            <p style="color: var(--primary);">Failed to load bookings. Please try again.</p>
+          </div>
+        `;
+            }
+        }
+
+        function renderBookings(bookings) {
+            const list = document.getElementById('bookingsList');
+            const empty = document.getElementById('emptyState');
+
+            if (bookings.length === 0) {
+                list.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            list.style.display = 'flex';
+            empty.style.display = 'none';
+
+            list.innerHTML = bookings.map(booking => {
+                const date = new Date(booking.eventDate);
+                const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+                const statusClass = `status-${booking.status}`;
+                const pkgNames = { basic: 'Basic', silver: 'Silver', gold: 'Gold', platinum: 'Platinum', custom: 'Custom' };
+
+                return `
+          <div class="card booking-item animate-in card-glow">
+            <div class="booking-date-badge">
+              <span class="day">${date.getDate()}</span>
+              <span class="month">${months[date.getMonth()]}</span>
+            </div>
+            <div class="booking-info">
+              <h4>🎂 ${booking.birthdayPerson}'s Birthday</h4>
+              <p>${pkgNames[booking.packageType] || booking.packageType} Package · ${booking.guestCount} Guests · ${booking.eventTime}</p>
+            </div>
+            <div class="booking-amount">₹${booking.totalAmount.toLocaleString('en-IN')}</div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="status-badge ${statusClass}">${booking.status}</span>
+              ${booking.paymentStatus === 'unpaid' ?
+                        `<button class="btn btn-primary btn-sm" onclick="openPaymentModal('${booking._id}', ${booking.totalAmount})">Make Payment</button>` :
+                        `<span class="status-badge" style="background: rgba(46, 204, 113, 0.2); color: #2ecc71;">Paid</span>`}
+              
+              ${(booking.status === 'confirmed' || booking.status === 'in-progress' || booking.status === 'completed') ?
+                        `<a href="/track.html?id=${booking._id}" class="btn btn-sm" style="background: var(--gradient-primary); color: white; border: none; font-weight: 700;">🚀 Track Live</a>` : ''}
+
+              ${booking.status !== 'cancelled' && booking.status !== 'completed' ?
+                        `<button class="btn btn-danger btn-sm" onclick="openCancelModal('${booking._id}')">Cancel</button>` : ''}
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        // Payment functions
+        let currentPaymentBookingId = null;
+        let currentPaymentAmount = 0;
+
+        function openPaymentModal(bookingId, amount) {
+            currentPaymentBookingId = bookingId;
+            currentPaymentAmount = amount;
+
+            document.getElementById('paymentAmountDisplay').textContent = '₹' + amount.toLocaleString('en-IN');
+
+            const upiId = '9321407216@fam';
+            const upiLink = `upi://pay?pa=${upiId}&pn=BirthdayPlanner&am=${amount}&cu=INR`;
+            document.getElementById('paymentQrCode').src = '/img/payment_qr.jpg';
+            document.getElementById('upiAppLink').href = upiLink;
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            currentPaymentBookingId = null;
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        async function confirmPayment() {
+            if (!currentPaymentBookingId) return;
+
+            const btn = document.getElementById('confirmPaymentBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loader" style="width: 14px; height: 14px; border-width: 2px; margin-right: 8px;"></span> Verifying...';
+            btn.disabled = true;
+
+            // Simulate payment verification delay
+            setTimeout(async () => {
+                showToast(`Payment of ₹${currentPaymentAmount.toLocaleString('en-IN')} successful!`, 'success');
+
+                // Usually an API call to verified payment and update paymentStatus
+                const booking = allBookings.find(b => b._id === currentPaymentBookingId);
+                if (booking) booking.paymentStatus = 'paid';
+
+                renderBookings(allBookings);
+                closePaymentModal();
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        // Filter tabs
+        document.getElementById('bookingFilter').addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') return;
+
+            document.querySelectorAll('#bookingFilter button').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+
+            const filter = e.target.dataset.filter;
+            if (filter === 'all') {
+                renderBookings(allBookings);
+            } else {
+                renderBookings(allBookings.filter(b => b.status === filter));
+            }
+        });
+
+        // Cancel modal
+        function openCancelModal(id) {
+            cancelBookingId = id;
+            document.getElementById('cancelModal').classList.add('active');
+        }
+
+        function closeCancelModal() {
+            cancelBookingId = null;
+            document.getElementById('cancelModal').classList.remove('active');
+        }
+
+        async function confirmCancel() {
+            if (!cancelBookingId) return;
+
+            const btn = document.getElementById('confirmCancelBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loader" style="width:14px;height:14px;border-width:2px;"></span> Deleting...';
+
+            try {
+                const res = await fetch(`/api/bookings/${cancelBookingId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showToast('Party deleted permanently', 'success');
+                    closeCancelModal();
+                    loadBookings();
+                    loadStats();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            } catch (err) {
+                showToast('Failed to delete party', 'error');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = 'Yes, Delete Party';
+        }
+
+        // Logout
+        document.getElementById('navUsername').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (confirm('Do you want to log out?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/login';
+            }
+        });
+
+        // Init
+        loadStats();
+        loadBookings();
+    </script>
+</body>
+
+</html>

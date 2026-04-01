@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cake Catcher 🎂 | Birthday Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #050510;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            position: fixed;
+            inset: 0;
+        }
+
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 90px;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+            z-index: 50;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 8px 20px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+        }
+
+        .hud-lbl {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hud-val {
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        #scoreHud .hud-val {
+            color: #ffd93d;
+        }
+
+        #levelHud .hud-val {
+            color: #6bcb77;
+        }
+
+        #livesHud .hud-val {
+            color: #ff6b6b;
+        }
+
+        /* catch flash overlay */
+        #catchFlash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+
+        /* overlay */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(5, 5, 16, 0.94);
+            z-index: 200;
+            gap: 18px;
+            backdrop-filter: blur(16px);
+        }
+
+        #overlay.hidden {
+            display: none;
+        }
+
+        .ov-icon {
+            font-size: 6rem;
+            animation: iconFloat 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes iconFloat {
+            0% {
+                transform: translateY(-8px) rotate(-5deg);
+            }
+
+            100% {
+                transform: translateY(8px) rotate(5deg);
+            }
+        }
+
+        .ov-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ov-sub {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.05rem;
+            text-align: center;
+            max-width: 440px;
+            line-height: 1.7;
+        }
+
+        .big-btn {
+            padding: 17px 52px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e94560 0%, #ff9a3c 100%);
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(233, 69, 96, 0.55);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .big-btn:hover {
+            transform: scale(1.07);
+            filter: brightness(1.15);
+        }
+
+        .sec-btn {
+            background: rgba(180, 80, 255, 0.15);
+            border: 1px solid rgba(180, 80, 255, 0.35);
+            color: #d580ff;
+            text-decoration: none;
+            padding: 13px 36px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(180, 80, 255, 0.35);
+        }
+
+        .sec-btn:hover {
+            background: rgba(180, 80, 255, 0.35);
+            color: #fff;
+        }
+
+        .score-display {
+            background: rgba(255, 217, 61, 0.1);
+            border: 2px solid rgba(255, 217, 61, 0.4);
+            border-radius: 20px;
+            padding: 16px 44px;
+            text-align: center;
+        }
+
+        .score-display .lbl {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.85rem;
+        }
+
+        .score-display .val {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #ffd93d;
+            text-shadow: 0 0 25px rgba(255, 217, 61, 0.8);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 70px;
+            left: 16px;
+            z-index: 300;
+            background: rgba(180, 80, 255, 0.18);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(180, 80, 255, 0.45);
+            color: #d580ff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(180, 80, 255, 0.4);
+            transform: translateX(-5px);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="/game" class="back-btn">← Game Zone</a>
+    <div id="catchFlash"></div>
+    <div id="hud">
+        <div class="hud-pill" id="scoreHud">
+            <div class="hud-lbl">🎂 Score</div>
+            <div class="hud-val" id="scoreEl">0</div>
+        </div>
+        <div class="hud-pill" id="levelHud">
+            <div class="hud-lbl">⚡ Level</div>
+            <div class="hud-val" id="levelEl">1</div>
+        </div>
+        <div class="hud-pill" id="livesHud">
+            <div class="hud-lbl">❤️ Lives</div>
+            <div class="hud-val" id="livesEl">❤️❤️❤️</div>
+        </div>
+    </div>
+    <canvas id="c"></canvas>
+    <div id="overlay">
+        <div class="ov-icon">🎂</div>
+        <div class="ov-title">Cake Catcher!</div>
+        <div class="ov-sub">Move the plate left/right to catch falling cakes!<br>Avoid bombs or lose a life. Use ← →
+            keys or tap sides.</div>
+        <button class="big-btn" onclick="startGame()">▶ Start Game</button>
+        <a href="/game" class="sec-btn">← Back to Games</a>
+    </div>
+
+    <script src="/js/game-sounds.js"></script>
+    <script>
+        const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+        const flash = document.getElementById('catchFlash');
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+        let W = cv.width, H = cv.height;
+        window.addEventListener('resize', () => { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; });
+
+        const GOOD = ['🎂', '🎁', '🎈', '🎉', '⭐', '🧁', '🍰', '🎀'];
+        const BAD = ['💣', '❌', '☠️'];
+        const TRAIL_COLORS = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#b450ff', '#ff9a3c'];
+
+        let plate = { x: W / 2, w: 130, h: 20, speed: 12 };
+        let items = [], particles = [], score = 0, lives = 3, level = 1, gameOn = false, animId;
+        let spawnTimeout;
+
+        // Particle system for catches
+        function spawnParticles(x, y, color) {
+            for (let i = 0; i < 16; i++) {
+                const angle = (i / 16) * Math.PI * 2;
+                const speed = 3 + Math.random() * 5;
+                particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3, r: 4 + Math.random() * 4, life: 1, color: TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)] });
+            }
+        }
+
+        function startGame() {
+            document.getElementById('overlay').classList.add('hidden');
+            score = 0; lives = 3; level = 1; items = []; particles = []; gameOn = true;
+            plate.x = W / 2; plate.speed = 12;
+            updateHUD();
+            cancelAnimationFrame(animId);
+            clearTimeout(spawnTimeout);
+            SFX.ambient();
+            spawnLoop();
+            loop();
+        }
+
+        function spawnLoop() {
+            if (!gameOn) return;
+            const bad = Math.random() < 0.18 + level * 0.035;
+            const emoji = bad ? BAD[Math.floor(Math.random() * BAD.length)] : GOOD[Math.floor(Math.random() * GOOD.length)];
+            const size = 36 + level * 2;
+            items.push({
+                x: Math.random() * (W - 100) + 50,
+                y: -50,
+                vy: 3 + level * 0.6 + Math.random() * 1.5,
+                size, emoji, bad,
+                trail: [],
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: 0.08 + Math.random() * 0.04
+            });
+            spawnTimeout = setTimeout(spawnLoop, Math.max(350, 1000 - level * 70));
+        }
+
+        function loop() {
+            if (!gameOn) return;
+            ctx.clearRect(0, 0, W, H);
+
+            // BG gradient
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#050510'); bg.addColorStop(0.5, '#0a0520'); bg.addColorStop(1, '#050510');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Radial glows
+            [[W * 0.2, H * 0.2, 300, 'rgba(180,80,255,0.06)'], [W * 0.8, H * 0.8, 250, 'rgba(77,150,255,0.06)']].forEach(([x, y, r, c]) => {
+                const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+                g.addColorStop(0, c); g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            });
+
+            // Ground line
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, H - 60); ctx.lineTo(W, H - 60); ctx.stroke();
+
+            // Particles
+            particles = particles.filter(p => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life -= 0.035;
+                if (p.life <= 0) return false;
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
+                return true;
+            });
+            ctx.globalAlpha = 1;
+
+            // Plate
+            if (keys['ArrowLeft'] || keys['a']) plate.x = Math.max(plate.w / 2, plate.x - plate.speed);
+            if (keys['ArrowRight'] || keys['d']) plate.x = Math.min(W - plate.w / 2, plate.x + plate.speed);
+            const py = H - 72;
+            // Plate glow
+            ctx.shadowColor = 'rgba(233,69,96,0.6)'; ctx.shadowBlur = 20;
+            const pg = ctx.createLinearGradient(plate.x - plate.w / 2, 0, plate.x + plate.w / 2, 0);
+            pg.addColorStop(0, '#e94560'); pg.addColorStop(0.5, '#ff9a3c'); pg.addColorStop(1, '#e94560');
+            ctx.fillStyle = pg;
+            ctx.beginPath(); ctx.roundRect(plate.x - plate.w / 2, py, plate.w, plate.h, plate.h / 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            // Plate shine
+            ctx.fillStyle = 'rgba(255,255,255,0.25)';
+            ctx.beginPath(); ctx.roundRect(plate.x - plate.w / 2 + 6, py + 3, plate.w - 12, 6, 3); ctx.fill();
+
+            // Move plate with touch
+            if (touchX !== null) {
+                const target = touchX - plate.w / 2;
+                plate.x += (target + plate.w / 2 - plate.x) * 0.2;
+                plate.x = Math.max(plate.w / 2, Math.min(W - plate.w / 2, plate.x));
+            }
+
+            // Items
+            items = items.filter(it => {
+                it.y += it.vy;
+                it.wobble += it.wobbleSpeed;
+                const drawX = it.x + Math.sin(it.wobble) * 6;
+
+                // trail
+                it.trail.push({ x: drawX, y: it.y });
+                if (it.trail.length > 8) it.trail.shift();
+                it.trail.forEach((tp, i) => {
+                    ctx.globalAlpha = (i / it.trail.length) * 0.25;
+                    ctx.font = `${it.size * 0.5}px serif`;
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(it.emoji, tp.x, tp.y);
+                });
+                ctx.globalAlpha = 1;
+
+                ctx.font = `${it.size}px serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                // glow for bad items
+                if (it.bad) { ctx.shadowColor = '#ff4444'; ctx.shadowBlur = 12; }
+                ctx.fillText(it.emoji, drawX, it.y);
+                ctx.shadowBlur = 0;
+
+                // Catch check
+                if (it.y + it.size / 2 >= py && it.y - it.size / 2 <= py + plate.h && Math.abs(drawX - plate.x) < plate.w / 2 + it.size / 3) {
+                    if (it.bad) {
+                        lives--; updateHUD(); shakeScreen();
+                        flashScreen('rgba(255,0,0,0.35)');
+                        SFX.wrong();
+                        if (lives <= 0) { endGame(); return false; }
+                    } else {
+                        score += 10 * level;
+                        document.getElementById('scoreEl').textContent = score;
+                        spawnParticles(drawX, py, null);
+                        flashScreen('rgba(107,203,119,0.2)');
+                        SFX.score();
+                        if (score % (150 * level) === 0 && score > 0) {
+                            level++;
+                            plate.speed = 12 + level * 0.8;
+                            document.getElementById('levelEl').textContent = level;
+                            SFX.levelUp();
+                        }
+                    }
+                    return false;
+                }
+                if (it.y > H + 60) {
+                    if (!it.bad) { 
+                        lives--; updateHUD(); flashScreen('rgba(255,69,0,0.25)'); 
+                        SFX.wrong();
+                        if (lives <= 0) { endGame(); return false; } 
+                    }
+                    return false;
+                }
+                return true;
+            });
+            ctx.globalAlpha = 1;
+
+            if (lives > 0) animId = requestAnimationFrame(loop);
+        }
+
+        function flashScreen(color) {
+            flash.style.background = color;
+            flash.style.opacity = 1;
+            setTimeout(() => flash.style.opacity = 0, 120);
+        }
+
+        function shakeScreen() {
+            let s = 0;
+            const sh = setInterval(() => {
+                cv.style.transform = s % 2 ? 'translate(7px,0)' : 'translate(-7px,0)';
+                if (++s > 8) { cv.style.transform = ''; clearInterval(sh); }
+            }, 40);
+        }
+
+        function updateHUD() {
+            document.getElementById('livesEl').textContent = '❤️'.repeat(Math.max(0, lives));
+            if (lives <= 0) endGame();
+        }
+
+        function endGame() {
+            gameOn = false; cancelAnimationFrame(animId); clearTimeout(spawnTimeout);
+            SFX.gameOver();
+            const ov = document.getElementById('overlay');
+            ov.className = '';
+            ov.innerHTML = `
+        <div class="ov-icon" style="animation:none">💥</div>
+        <div class="ov-title">Game Over!</div>
+        <div class="score-display"><div class="lbl">Final Score</div><div class="val">${score}</div></div>
+        <div class="ov-sub">You reached Level <b style="color:#6bcb77">${level}</b>!</div>
+        <button class="big-btn" onclick="startGame()">🔄 Play Again</button>
+        <a href="/game" class="sec-btn">← Game Zone</a>
+    `;
+        }
+
+        const keys = {};
+        document.addEventListener('keydown', e => { keys[e.key] = true; e.preventDefault(); });
+        document.addEventListener('keyup', e => keys[e.key] = false);
+
+        let touchX = null;
+        document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchmove', e => { touchX = e.touches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', () => touchX = null);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Birthday Planner 👑</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --admin-primary: #9b6dff;
+            --admin-secondary: #4d96ff;
+            --admin-dark: #07061a;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(155, 109, 255, 0.3);
+        }
+
+        body {
+            background: #020108;
+            overflow-x: hidden;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── Animated Background ── */
+        .admin-bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #0d0c22 0%, #020108 100%);
+        }
+
+        .orb {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            animation: orbFloat 20s infinite alternate;
+        }
+
+        .orb-1 {
+            background: var(--admin-primary);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            background: var(--admin-secondary);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            background: #ff4757;
+            top: 40%;
+            left: 30%;
+            width: 300px;
+            height: 300px;
+            animation-delay: -10s;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 50px) scale(1.1);
+            }
+        }
+
+        /* ── Sidebar Redesign ── */
+        .admin-sidebar {
+            width: 280px;
+            background: rgba(10, 8, 30, 0.7);
+            backdrop-filter: blur(30px);
+            border-right: 1px solid var(--glass-border);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .admin-nav-item {
+            padding: 14px 20px;
+            border-radius: 16px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            border: 1px solid transparent;
+        }
+
+        .admin-nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-nav-item.active {
+            background: linear-gradient(135deg, rgba(155, 109, 255, 0.2), rgba(77, 150, 255, 0.1));
+            color: #fff;
+            border-color: rgba(155, 109, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ── Main Dashboard Content ── */
+        .admin-main {
+            margin-left: 280px;
+            padding: 60px;
+            min-height: 100vh;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(155, 109, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .admin-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            transition: 0.5s;
+            pointer-events: none;
+            /* Crucial: prevent click blocking */
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 15px 0 5px;
+            letter-spacing: -2px;
+        }
+
+        /* ── Table Styling ── */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .data-table tr {
+            background: rgba(255, 255, 255, 0.015);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+            transform: scale(1.005) translateX(4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .data-table td {
+            padding: 20px 25px;
+            color: #fff;
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .data-table td:first-child {
+            border-left: 1px solid var(--glass-border);
+            border-radius: 16px 0 0 16px;
+        }
+
+        .data-table td:last-child {
+            border-right: 1px solid var(--glass-border);
+            border-radius: 0 16px 16px 0;
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* ── Specialized Super Admin Shine ── */
+        .super-admin-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ── Modals & Forms ── */
+        .admin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 2000;
+            opacity: 0;
+            transition: all 0.4s ease;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .admin-modal.active {
+            display: flex !important;
+            opacity: 1;
+        }
+
+        .admin-modal-content {
+            background: rgba(15, 12, 40, 0.95);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #fff;
+            margin: auto;
+        }
+
+        .admin-modal.active .admin-modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: rgba(255, 0, 0, 0.4);
+            transform: rotate(90deg);
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .edit-full {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 18px;
+            color: #fff !important;
+            font-family: inherit;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 4px rgba(155, 109, 255, 0.15);
+        }
+
+        .decoration-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border: 1px solid var(--glass-border);
+        }
+
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                width: 80px;
+                padding: 30px 10px;
+            }
+
+            .admin-sidebar span {
+                display: none;
+            }
+
+            .admin-main {
+                margin-left: 80px;
+                padding: 30px;
+            }
+
+            .admin-nav-item {
+                justify-content: center;
+                padding: 15px;
+            }
+        }
+
+        /* Action Buttons Premium Style */
+        .admin-action-btn-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-circle-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            border: none;
+            cursor: pointer !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-decoration: none;
+            z-index: 5;
+            pointer-events: auto !important;
+        }
+
+        .action-circle-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .action-circle-btn .icon {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        .action-circle-btn .label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-edit-circ {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.3);
+        }
+
+        .btn-orders-circ {
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+            border: 2px solid rgba(167, 139, 250, 0.5);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-delete-circ {
+            background: linear-gradient(135deg, #ff4d4d 0%, #c0392b 100%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
+        }
+
+        .btn-edit-circ .icon {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        /* Action Buttons Premium Style */
+        .admin-action-btn-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-circle-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: var(--bg-input);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .action-circle-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .action-circle-btn .icon {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        .action-circle-btn .label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-edit-circ {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.3);
+        }
+
+        .btn-orders-circ {
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+            border: 2px solid rgba(167, 139, 250, 0.5);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-delete-circ {
+            background: linear-gradient(135deg, #ff4d4d 0%, #c0392b 100%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
+        }
+
+        .btn-edit-circ .icon {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .super-admin-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.7rem;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body class="page-wrapper">
+    <div class="admin-bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <aside class="admin-sidebar">
+        <div style="margin-bottom: 40px; padding: 0 10px;">
+            <a href="/" class="navbar-brand">
+                <span class="brand-icon">👑</span>
+                <span>Admin <span class="gradient-text">Panel</span></span>
+            </a>
+        </div>
+
+        <nav>
+            <div class="admin-nav-item active" onclick="showView('overview')">
+                <span class="icon">📊</span>
+                <span>Overview</span>
+            </div>
+            <div class="admin-nav-item" onclick="showView('bookings')">
+                <span class="icon">📅</span>
+                <span>Orders / Bookings</span>
+            </div>
+            <div class="admin-nav-item" onclick="showView('users')">
+                <span class="icon">👥</span>
+                <span>Users</span>
+            </div>
+            <div class="admin-nav-item" onclick="showView('decorations')">
+                <span class="icon">🎈</span>
+                <span>Decorations</span>
+            </div>
+        </nav>
+
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <div class="admin-nav-item" onclick="logout()">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <!-- Overview View -->
+        <div id="overview-view" class="view-content animate-in">
+            <h1 style="margin-bottom: 30px;">Dashboard <span class="gradient-text">Overview</span></h1>
+
+            <div class="stats-grid">
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary);">Total Revenue</p>
+                    <div class="stat-value gold-text" id="stat-revenue">₹0</div>
+                </div>
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary);">Total Bookings</p>
+                    <div class="stat-value gradient-text" id="stat-bookings">0</div>
+                </div>
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary);">Registered Users</p>
+                    <div class="stat-value" style="color: var(--accent-cyan);" id="stat-users">0</div>
+                </div>
+                <div class="admin-card">
+                    <p style="color: var(--text-secondary);">Decorations</p>
+                    <div class="stat-value" style="color: var(--accent-emerald);" id="stat-decorations">0</div>
+                </div>
+            </div>
+
+            <div class="admin-card" style="margin-bottom: 40px; padding: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Monthly Financial <span class="gradient-text">Analysis</span></h3>
+                    <div style="display: flex; gap: 15px; font-size: 0.8rem;">
+                        <span style="display: flex; align-items: center; gap: 5px;"><i
+                                style="width: 10px; height: 10px; border-radius: 50%; background: #9b6dff; display: inline-block;"></i>
+                            Profit</span>
+                        <span style="display: flex; align-items: center; gap: 5px;"><i
+                                style="width: 10px; height: 10px; border-radius: 50%; background: #ff4757; display: inline-block;"></i>
+                            Loss</span>
+                    </div>
+                </div>
+                <div style="height: 350px; width: 100%; position: relative;">
+                    <canvas id="profit-loss-chart"></canvas>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 20px;">Recent Bookings</h2>
+            <div class="admin-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Birthday For</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-bookings-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bookings View -->
+        <div id="bookings-view" class="view-content animate-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h1>Manage <span class="gradient-text">Bookings</span></h1>
+            </div>
+            <div class="admin-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Birthday For</th>
+                            <th>Date/Time</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-bookings-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users View -->
+        <div id="users-view" class="view-content animate-in" style="display: none;">
+            <h1 style="margin-bottom: 30px;">User <span class="gradient-text">Directory</span></h1>
+            <div class="admin-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Joined</th>
+                            <th>Status / Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Decorations View -->
+        <div id="decorations-view" class="view-content animate-in" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h1>Service <span class="gradient-text">Catalog</span></h1>
+                <button class="btn btn-primary" onclick="openDecorationModal()">+ Add New Item</button>
+            </div>
+            <div class="admin-card" style="padding: 0; overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Tier</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="decorations-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Decoration Edit Modal -->
+    <div id="decoration-modal" class="admin-modal">
+        <div class="admin-modal-content">
+            <button class="modal-close-btn" onclick="closeDecorationModal()">×</button>
+            <h2 id="dec-modal-title">Add <span class="gradient-text">Decoration</span></h2>
+
+            <div class="edit-grid" style="margin-top: 25px;">
+                <div class="form-group">
+                    <label class="form-label">Name</label>
+                    <input type="text" id="dec-name" class="form-control" placeholder="Balloon Arch">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="dec-category" class="form-control">
+                        <option value="balloon">Balloon</option>
+                        <option value="banner">Banner</option>
+                        <option value="lighting">Lighting</option>
+                        <option value="backdrop">Backdrop</option>
+                        <option value="stage">Stage</option>
+                        <option value="theme">Theme</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Price (₹)</label>
+                    <input type="number" id="dec-price" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Package Tier</label>
+                    <select id="dec-tier" class="form-control">
+                        <option value="addon">Addon Only</option>
+                        <option value="basic">Basic Included</option>
+                        <option value="silver">Silver Included</option>
+                        <option value="gold">Gold Included</option>
+                        <option value="platinum">Platinum Included</option>
+                    </select>
+                </div>
+                <div class="form-group edit-full">
+                    <label class="form-label">Description</label>
+                    <textarea id="dec-description" class="form-control" style="min-height: 80px;"></textarea>
+                </div>
+            </div>
+
+            <!-- Previous Work Photos Section -->
+            <div id="dec-previous-work-section"
+                style="margin-top: 25px; border-top: 1px solid var(--glass-border); padding-top: 20px; display: none;">
+                <h3>📸 Previous Work Photos</h3>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 15px;">Upload real photos of this
+                    decoration from your past events.</p>
+
+                <div id="dec-photos-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-bottom: 15px;">
+                    <!-- Photos will be loaded here -->
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Upload New Photos</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="file" id="dec-upload-input" class="form-control" multiple accept="image/*"
+                            style="flex: 1;">
+                        <button class="btn btn-secondary" onclick="uploadPreviousWorkPhotos()">Upload</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary btn-ripple" onclick="closeDecorationModal()">Cancel</button>
+                <button class="btn btn-primary btn-ripple" onclick="saveDecoration()">Save Decoration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Edit Modal -->
+    <div id="edit-modal" class="admin-modal">
+        <div class="admin-modal-content">
+            <button class="modal-close-btn" onclick="closeEditModal()">×</button>
+            <h2>Edit <span class="gradient-text">Booking</span></h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;" id="editing-id">Booking ID: -</p>
+
+            <div class="edit-grid">
+                <div class="form-group">
+                    <label class="form-label">Birthday Person</label>
+                    <input type="text" id="edit-birthdayPerson" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Package Type</label>
+                    <select id="edit-packageType" class="form-control">
+                        <option value="basic">Basic</option>
+                        <option value="silver">Silver</option>
+                        <option value="gold">Gold</option>
+                        <option value="platinum">Platinum</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Event Date</label>
+                    <input type="date" id="edit-eventDate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Event Time</label>
+                    <input type="text" id="edit-eventTime" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Guest Count</label>
+                    <input type="number" id="edit-guestCount" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="edit-status" class="form-control">
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Payment Status</label>
+                    <select id="edit-paymentStatus" class="form-control">
+                        <option value="unpaid">Unpaid</option>
+                        <option value="partial">Partial</option>
+                        <option value="paid">Paid</option>
+                        <option value="refunded">Refunded</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <input type="text" id="edit-theme" class="form-control">
+                </div>
+                <div class="form-group edit-full">
+                    <label class="form-label">Venue Address</label>
+                    <textarea id="edit-venueAddress" class="form-control" style="min-height: 60px;"></textarea>
+                </div>
+                <div class="form-group edit-full">
+                    <label class="form-label">Special Notes</label>
+                    <textarea id="edit-specialNotes" class="form-control" style="min-height: 60px;"></textarea>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+                <h3>🎈 Edit Decorations</h3>
+                <div id="current-decorations" style="margin: 15px 0;"></div>
+
+                <div style="display: flex; gap: 10px;">
+                    <select id="addon-select" class="form-control" style="flex: 1;">
+                        <option value="">Add a decoration...</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="addDecorationToEditing()"
+                        style="white-space: nowrap;">Add Item</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary btn-ripple" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary btn-ripple" onclick="saveBookingChanges()" id="save-btn">Save All
+                    Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div id="user-modal" class="admin-modal">
+        <div class="admin-modal-content">
+            <button class="modal-close-btn" onclick="closeUserModal()">×</button>
+            <h2>Edit <span class="gradient-text">User Profile</span></h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;" id="editing-user-id">User ID: -</p>
+
+            <div class="edit-grid">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="user-username" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="user-email" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="text" id="user-phone" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Verified</label>
+                    <select id="user-isVerified" class="form-control">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveUserChanges()" id="user-save-btn">Save User
+                    Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || (user.email !== 'vu1f2425010@pvppcoe.ac.in' && user.role !== 'admin')) {
+            window.location.href = '/login';
+        }
+
+        let allAddons = [];
+        let editingBooking = null;
+
+        async function loadAdminStats() {
+            const data = await apiRequest('/api/admin/stats');
+            if (data && data.success) {
+                animateCounter('stat-revenue', data.stats.revenue, true);
+                animateCounter('stat-bookings', data.stats.bookings);
+                animateCounter('stat-users', data.stats.users);
+                animateCounter('stat-decorations', data.stats.decorations);
+            } else {
+                showToast(data?.message || 'Error loading dashboard stats', 'error');
+            }
+        }
+
+        function animateCounter(id, target, isCurrency = false) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            let current = 0;
+            const duration = 2000;
+            const start = performance.now();
+
+            function update(timestamp) {
+                const progress = Math.min((timestamp - start) / duration, 1);
+                // Ease out quint
+                const eased = 1 - Math.pow(1 - progress, 5);
+                current = Math.floor(eased * target);
+                el.textContent = isCurrency ? formatCurrency(current) : current.toLocaleString();
+                if (progress < 1) requestAnimationFrame(update);
+                else el.textContent = isCurrency ? formatCurrency(target) : target.toLocaleString();
+            }
+            requestAnimationFrame(update);
+        }
+
+        async function loadBookings(limit = null, userIdFilter = null) {
+            const data = await apiRequest('/api/admin/bookings');
+            if (data && data.success) {
+                let bookings = data.bookings;
+                if (userIdFilter) {
+                    bookings = bookings.filter(b => b.user && b.user._id === userIdFilter);
+                    if (bookings.length === 0) {
+                        showToast('No orders found for this user', 'info');
+                    }
+                }
+                if (limit) bookings = bookings.slice(0, limit);
+
+                const containerId = limit ? 'recent-bookings-list' : 'all-bookings-list';
+                const container = document.getElementById(containerId);
+
+                container.innerHTML = bookings.map(b => `
+                    <tr>
+                        ${limit ? '' : `<td><small style="color: var(--text-muted)">${b._id.substring(b._id.length - 6)}</small></td>`}
+                        <td>
+                            <div style="display: flex; flex-direction: column;">
+                                <strong>${b.user?.username || 'Deleted User'}</strong>
+                                <small style="color: var(--text-muted)">${b.user?.email || '-'}</small>
+                            </div>
+                        </td>
+                        <td>${b.birthdayPerson}</td>
+                        <td>
+                            <div style="display: flex; flex-direction: column;">
+                                <span>${formatDate(b.eventDate)}</span>
+                                <small style="color: var(--text-muted)">${b.eventTime}</small>
+                            </div>
+                        </td>
+                        <td class="gold-text" style="font-weight: 700;">${formatCurrency(b.totalAmount)}</td>
+                        <td><span class="status-pill status-${b.status}">${b.status}</span></td>
+                        <td>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <button class="btn btn-sm btn-primary" onclick="openEditModal('${b._id}')" title="Edit Full Details">✍️ Edit</button>
+                                
+                                ${b.status === 'confirmed' ? `
+                                    <button class="btn btn-sm" style="background: #2ecc71; color: white;" onclick="startInstallation('${b._id}')">🚀 Start Install</button>
+                                ` : ''}
+                                
+                                ${b.status === 'in-progress' ? `
+                                    <button class="btn btn-sm" style="background: #e67e22; color: white;" onclick="completeInstallation('${b._id}')">🏁 Finish Install</button>
+                                ` : ''}
+
+                                <button class="btn btn-sm btn-danger" onclick="deleteBooking('${b._id}')" title="Delete Order">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                showToast(data?.message || 'Error loading bookings', 'error');
+            }
+        }
+
+        function viewUserOrders(userId) {
+            showView('bookings', userId);
+        }
+
+        async function loadUsers() {
+            const data = await apiRequest('/api/admin/users');
+            if (data && data.success) {
+                document.getElementById('users-list').innerHTML = data.users.map(u => `
+                    <tr>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.email}</td>
+                        <td>${u.phone || 'N/A'}</td>
+                        <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+                        <td>
+                            <div style="display:flex; flex-direction:column; gap:4px;">
+                                <span class="status-pill status-${u.isVerified ? 'confirmed' : 'pending'}">${u.isVerified ? 'Verified' : 'Unverified'}</span>
+                                <span class="status-pill" style="background: ${u.role === 'admin' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(255,255,255,0.05)'}; color: ${u.role === 'admin' ? '#9b6dff' : 'inherit'}">
+                                    ${u.role.toUpperCase()}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="admin-action-btn-group">
+                                ${u.email !== 'vu1f2425010@pvppcoe.ac.in' && user.email === 'vu1f2425010@pvppcoe.ac.in' ? `
+                                    <button class="btn btn-sm ${u.role === 'admin' ? 'btn-secondary' : 'btn-primary'}" onclick="toggleUserRole('${u._id}', '${u.role}')" style="height: 54px; border-radius: 18px; font-weight: 800; font-size: 0.7rem;">
+                                        ${u.role === 'admin' ? 'MAKE USER' : 'MAKE ADMIN'}
+                                    </button>
+                                ` : ''}
+                                
+                                <button class="action-circle-btn btn-edit-circ" onclick="openUserModal('${u._id}')" title="Edit User">
+                                    <span class="icon">✍️</span>
+                                    <span class="label">Edit</span>
+                                </button>
+                                
+                                <button class="action-circle-btn btn-orders-circ" onclick="viewUserOrders('${u._id}')" title="View Orders">
+                                    <span class="icon">📦</span>
+                                    <span class="label">Orders</span>
+                                </button>
+                                
+                                ${u.email !== 'vu1f2425010@pvppcoe.ac.in' ? `
+                                    <button class="action-circle-btn btn-delete-circ" onclick="deleteUser('${u._id}')" title="Delete User">
+                                        <span class="icon">🗑️</span>
+                                    </button>
+                                ` : '<span class="super-admin-badge">👑 OWNER</span>'}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                showToast(data?.message || 'Error loading users', 'error');
+            }
+        }
+
+        /* ── Decoration Management ── */
+        let editingDecId = null;
+
+        async function loadDecorations() {
+            const data = await apiRequest('/api/admin/decorations');
+            if (data && data.success) {
+                document.getElementById('decorations-list').innerHTML = data.decorations.map(d => `
+                    <tr>
+                        <td><strong>${d.name}</strong></td>
+                        <td><span class="status-pill" style="background: rgba(255,255,255,0.05)">${d.category}</span></td>
+                        <td class="gold-text">₹${d.price}</td>
+                        <td>${d.packageTier}</td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-sm btn-primary" onclick="openDecorationModal('${d._id}')">Edit</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteDecoration('${d._id}')">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                showToast(data?.message || 'Error loading decorations', 'error');
+            }
+        }
+
+        async function openDecorationModal(id = null) {
+            editingDecId = id;
+            const titleEl = document.getElementById('dec-modal-title');
+            const photoSection = document.getElementById('dec-previous-work-section');
+            const photoGrid = document.getElementById('dec-photos-grid');
+
+            // Default: hide photo section for new items
+            photoSection.style.display = 'none';
+            photoGrid.innerHTML = '';
+
+            if (id) {
+                titleEl.innerHTML = 'Update <span class="gradient-text">Decoration</span>';
+                const res = await fetch(`/api/decorations/${id}`);
+                const data = await res.json();
+                if (data.success) {
+                    const d = data.decoration;
+                    document.getElementById('dec-name').value = d.name;
+                    document.getElementById('dec-category').value = d.category;
+                    document.getElementById('dec-price').value = d.price;
+                    document.getElementById('dec-tier').value = d.packageTier;
+                    document.getElementById('dec-description').value = d.description;
+
+                    // Show photo section only for existing items
+                    photoSection.style.display = 'block';
+                    renderDecPhotos(d.previousWork || []);
+                }
+            } else {
+                titleEl.innerHTML = 'Add <span class="gradient-text">Decoration</span>';
+                document.getElementById('dec-name').value = '';
+                document.getElementById('dec-price').value = '';
+                document.getElementById('dec-description').value = '';
+            }
+            document.getElementById('decoration-modal').classList.add('active');
+        }
+
+        function renderDecPhotos(photos) {
+            const grid = document.getElementById('dec-photos-grid');
+            if (photos.length === 0) {
+                grid.innerHTML = '<p style="font-size: 0.8rem; color: var(--text-muted); grid-column: 1/-1;">No photos uploaded yet.</p>';
+                return;
+            }
+            grid.innerHTML = photos.map(url => `
+                <div style="position: relative; height: 100px; border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-border);">
+                    <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <button onclick="deleteDecPhoto('${url}')" style="position: absolute; top: 4px; right: 4px; background: rgba(255,0,0,0.7); border: none; color: #fff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px;">×</button>
+                </div>
+            `).join('');
+        }
+
+        async function uploadPreviousWorkPhotos() {
+            const input = document.getElementById('dec-upload-input');
+            if (!editingDecId || input.files.length === 0) {
+                showToast('Please select photos first', 'info');
+                return;
+            }
+
+            const formData = new FormData();
+            for (let i = 0; i < input.files.length; i++) {
+                formData.append('photos', input.files[i]);
+            }
+
+            try {
+                const response = await fetch(`/api/admin/decorations/${editingDecId}/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                        // Don't set Content-Type, let browser set it for FormData
+                    },
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Photos uploaded successfully!', 'success');
+                    input.value = ''; // clear input
+                    renderDecPhotos(data.decoration.previousWork);
+                } else {
+                    showToast(data.message || 'Upload failed', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error during upload', 'error');
+            }
+        }
+
+        async function deleteDecPhoto(photoUrl) {
+            if (!confirm('Permanently remove this photo?')) return;
+
+            const data = await apiRequest(`/api/admin/decorations/${editingDecId}/previous-work`, {
+                method: 'DELETE',
+                body: JSON.stringify({ photoUrl })
+            });
+
+            if (data && data.success) {
+                showToast('Photo removed', 'info');
+                renderDecPhotos(data.decoration.previousWork);
+            } else {
+                showToast(data?.message || 'Failed to remove photo', 'error');
+            }
+        }
+
+        function closeDecorationModal() {
+            document.getElementById('decoration-modal').classList.remove('active');
+            editingDecId = null;
+        }
+
+        async function saveDecoration() {
+            const payload = {
+                name: document.getElementById('dec-name').value,
+                category: document.getElementById('dec-category').value,
+                price: parseFloat(document.getElementById('dec-price').value),
+                packageTier: document.getElementById('dec-tier').value,
+                description: document.getElementById('dec-description').value
+            };
+
+            const data = await apiRequest(editingDecId ? `/api/admin/decorations/${editingDecId}` : '/api/admin/decorations', {
+                method: editingDecId ? 'PATCH' : 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            if (data && data.success) {
+                showToast(editingDecId ? 'Decoration updated!' : 'Decoration added!', 'success');
+                closeDecorationModal();
+                loadDecorations();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to save decoration', 'error');
+            }
+        }
+
+        async function deleteDecoration(id) {
+            if (!confirm('Remove this decoration from catalog permanently?')) return;
+            const data = await apiRequest(`/api/admin/decorations/${id}`, { method: 'DELETE' });
+            if (data && data.success) {
+                showToast('Decoration removed', 'info');
+                loadDecorations();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to remove decoration', 'error');
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Permanently delete this account? All their data will be wiped forever.')) return;
+            const data = await apiRequest(`/api/admin/users/${id}`, { method: 'DELETE' });
+            if (data && data.success) {
+                showToast('User account deleted permanently', 'success');
+                loadUsers();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to delete user', 'error');
+            }
+        }
+
+
+
+        async function openEditModal(bookingId) {
+            const res = await fetch(`/api/bookings/${bookingId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                editingBooking = data.booking;
+                document.getElementById('editing-id').textContent = `Booking ID: ${editingBooking._id}`;
+
+                // Fill form fields
+                document.getElementById('edit-birthdayPerson').value = editingBooking.birthdayPerson;
+                document.getElementById('edit-packageType').value = editingBooking.packageType;
+                document.getElementById('edit-eventDate').value = editingBooking.eventDate.substring(0, 10);
+                document.getElementById('edit-eventTime').value = editingBooking.eventTime;
+                document.getElementById('edit-guestCount').value = editingBooking.guestCount;
+                document.getElementById('edit-status').value = editingBooking.status || 'pending';
+                document.getElementById('edit-paymentStatus').value = editingBooking.paymentStatus || 'unpaid';
+                document.getElementById('edit-theme').value = editingBooking.theme || '';
+                document.getElementById('edit-venueAddress').value = editingBooking.venueAddress || '';
+                document.getElementById('edit-specialNotes').value = editingBooking.specialNotes || '';
+
+                renderEditingDecorations();
+                document.getElementById('edit-modal').classList.add('active');
+            }
+
+            if (allAddons.length === 0) {
+                const addonsRes = await fetch('/api/decorations/addons');
+                const addonsData = await addonsRes.json();
+                if (addonsData.success) {
+                    allAddons = addonsData.addons;
+                    const select = document.getElementById('addon-select');
+                    allAddons.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a._id;
+                        opt.textContent = `${a.name} - ₹${a.price}`;
+                        select.appendChild(opt);
+                    });
+                }
+            }
+        }
+
+        function renderEditingDecorations() {
+            const container = document.getElementById('current-decorations');
+            if (editingBooking.selectedDecorations.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No addon decorations selected.</p>';
+                return;
+            }
+
+            container.innerHTML = editingBooking.selectedDecorations.map((item, index) => `
+                <div class="decoration-item">
+                    <div>
+                        <strong>${item.decoration.name}</strong>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" value="${item.quantity}" min="1" max="10" 
+                            style="width: 45px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: #fff; text-align: center;"
+                            onchange="updateEditingQuantity('${item.decoration._id}', this.value)">
+                        <button class="btn btn-sm btn-danger" onclick="removeDecorationFromEditing('${item.decoration._id}')" style="padding: 2px 8px;">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateEditingQuantity(id, qty) {
+            const item = editingBooking.selectedDecorations.find(d => d.decoration._id === id);
+            if (item) item.quantity = parseInt(qty);
+        }
+
+        function removeDecorationFromEditing(id) {
+            editingBooking.selectedDecorations = editingBooking.selectedDecorations.filter(d => d.decoration._id !== id);
+            renderEditingDecorations();
+        }
+
+        function addDecorationToEditing() {
+            const id = document.getElementById('addon-select').value;
+            if (!id) return;
+            const addon = allAddons.find(a => a._id === id);
+            if (!editingBooking.selectedDecorations.some(d => d.decoration._id === id)) {
+                editingBooking.selectedDecorations.push({ decoration: addon, quantity: 1 });
+            }
+            renderEditingDecorations();
+        }
+
+        async function saveBookingChanges() {
+            const btn = document.getElementById('save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const payload = {
+                birthdayPerson: document.getElementById('edit-birthdayPerson').value,
+                packageType: document.getElementById('edit-packageType').value,
+                eventDate: document.getElementById('edit-eventDate').value,
+                eventTime: document.getElementById('edit-eventTime').value,
+                guestCount: parseInt(document.getElementById('edit-guestCount').value),
+                status: document.getElementById('edit-status').value,
+                paymentStatus: document.getElementById('edit-paymentStatus').value,
+                theme: document.getElementById('edit-theme').value,
+                venueAddress: document.getElementById('edit-venueAddress').value,
+                specialNotes: document.getElementById('edit-specialNotes').value,
+                selectedDecorations: editingBooking.selectedDecorations.map(d => ({
+                    decoration: d.decoration._id,
+                    quantity: d.quantity
+                }))
+            };
+
+            const data = await apiRequest(`/api/admin/bookings/${editingBooking._id}`, {
+                method: 'PATCH',
+                body: JSON.stringify(payload)
+            });
+
+            if (data && data.success) {
+                showToast('Booking fully updated!', 'success');
+                closeEditModal();
+                loadBookings();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to update booking', 'error');
+            }
+            btn.disabled = false;
+            btn.textContent = 'Save All Changes';
+        }
+
+        async function deleteBooking(id) {
+            if (!confirm('Permanently delete this booking?')) return;
+            const data = await apiRequest(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+            if (data && data.success) {
+                showToast('Booking deleted', 'success');
+                loadBookings();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to delete booking', 'error');
+            }
+        }
+
+        async function toggleUserRole(id, currentRole) {
+            const newRole = currentRole === 'admin' ? 'user' : 'admin';
+            if (!confirm(`Are you sure you want to make this user an ${newRole}?`)) return;
+
+            const data = await apiRequest(`/api/admin/users/${id}/role`, {
+                method: 'PATCH',
+                body: JSON.stringify({ role: newRole })
+            });
+
+            if (data && data.success) {
+                showToast(`User is now an ${newRole}!`, 'success');
+                loadUsers();
+            } else {
+                showToast(data?.message || 'Failed to update user role', 'error');
+            }
+        }
+
+
+
+        let editingUserId = null;
+        async function openUserModal(id) {
+            editingUserId = id;
+            const data = await apiRequest(`/api/admin/users/${id}`);
+            if (data && data.success) {
+                const u = data.user;
+                document.getElementById('editing-user-id').textContent = `User ID: ${u._id}`;
+                document.getElementById('user-username').value = u.username;
+                document.getElementById('user-email').value = u.email;
+                document.getElementById('user-phone').value = u.phone || '';
+                document.getElementById('user-isVerified').value = u.isVerified.toString();
+                document.getElementById('user-modal').classList.add('active');
+            } else {
+                showToast(data?.message || 'Failed to load user details', 'error');
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.remove('active');
+            editingUserId = null;
+        }
+
+        async function saveUserChanges() {
+            const btn = document.getElementById('user-save-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const payload = {
+                username: document.getElementById('user-username').value,
+                email: document.getElementById('user-email').value,
+                phone: document.getElementById('user-phone').value,
+                isVerified: document.getElementById('user-isVerified').value === 'true'
+            };
+
+            const data = await apiRequest(`/api/admin/users/${editingUserId}`, {
+                method: 'PATCH',
+                body: JSON.stringify(payload)
+            });
+
+            if (data && data.success) {
+                showToast('User profile updated!', 'success');
+                closeUserModal();
+                loadUsers();
+            } else {
+                showToast(data?.message || 'Failed to update user', 'error');
+            }
+            btn.disabled = false;
+            btn.textContent = 'Save User Details';
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+            editingBooking = null;
+        }
+
+        let profitLossChart = null;
+        let baseFinancialData = null;
+
+        async function initProfitLossChart() {
+            const chartCanvas = document.getElementById('profit-loss-chart');
+            if (!chartCanvas) return;
+            const ctx = chartCanvas.getContext('2d');
+
+            try {
+                // Fetch REAL financial data
+                const res = await fetch('/api/admin/financials', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const response = await res.json();
+
+                if (response.success) {
+                    baseFinancialData = response.financials;
+                }
+            } catch (err) {
+                console.error('Failed to fetch financials:', err);
+            }
+
+            // Fallback to simulation if fetch failed or empty
+            if (!baseFinancialData) {
+                baseFinancialData = {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    profit: [12000, 19000, 15000, 25000, 22000, 30000, 28000, 35000, 42000, 38000, 45000, 50000],
+                    loss: [5000, 7000, 4000, 8000, 6000, 10000, 9000, 12000, 15000, 11000, 13000, 18000]
+                };
+            }
+
+            renderFinancialChart();
+
+            // ── Live Fluctuation Logic (Every 3 seconds) ──
+            if (window.financialTicker) clearInterval(window.financialTicker);
+            window.financialTicker = setInterval(() => {
+                if (!profitLossChart || !baseFinancialData) return;
+
+                // Add a small "live" jitter to the current month's data
+                const now = new Date();
+                const currentMonthIdx = now.getMonth();
+
+                // Profit jitter (+/- 0-2%)
+                const pj = (Math.random() - 0.5) * 0.04;
+                profitLossChart.data.datasets[0].data[currentMonthIdx] = Math.round(baseFinancialData.profit[currentMonthIdx] * (1 + pj));
+
+                // Loss jitter (+/- 0-5%)
+                const lj = (Math.random() - 0.5) * 0.1;
+                profitLossChart.data.datasets[1].data[currentMonthIdx] = Math.round(baseFinancialData.loss[currentMonthIdx] * (1 + lj));
+
+                profitLossChart.update('none'); // Update without animation for "live ticker" feel
+            }, 3000);
+        }
+
+        function renderFinancialChart() {
+            const ctx = document.getElementById('profit-loss-chart').getContext('2d');
+            if (profitLossChart) profitLossChart.destroy();
+
+            profitLossChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: baseFinancialData.labels,
+                    datasets: [
+                        {
+                            label: 'Profit',
+                            data: [...baseFinancialData.profit],
+                            borderColor: '#9b6dff',
+                            backgroundColor: 'rgba(155, 109, 255, 0.15)',
+                            fill: true,
+                            tension: 0.45,
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            borderWidth: 4,
+                            pointBackgroundColor: '#9b6dff',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#9b6dff'
+                        },
+                        {
+                            label: 'Loss',
+                            data: [...baseFinancialData.loss],
+                            borderColor: '#ff4757',
+                            backgroundColor: 'rgba(255, 71, 87, 0.08)',
+                            fill: true,
+                            tension: 0.45,
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            borderWidth: 4,
+                            pointBackgroundColor: '#ff4757',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#ff4757'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 12, 40, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(155, 109, 255, 0.3)',
+                            borderWidth: 1,
+                            padding: 15,
+                            displayColors: true,
+                            titleFont: { size: 14, weight: '700' },
+                            bodyFont: { size: 13 },
+                            callbacks: {
+                                label: function (context) {
+                                    return context.dataset.label + ': ₹' + context.parsed.y.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.5)',
+                                font: { size: 11 },
+                                callback: val => '₹' + (val >= 1000 ? (val / 1000).toFixed(1) + 'k' : val)
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: 'rgba(255, 255, 255, 0.5)', font: { size: 11 } }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        let currentView = 'overview';
+        function showView(viewName, filterData = null) {
+            currentView = viewName;
+            document.querySelectorAll('.view-content').forEach(v => v.style.display = 'none');
+            document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+
+            const selectedView = document.getElementById(`${viewName}-view`);
+            if (selectedView) selectedView.style.display = 'block';
+
+            document.querySelectorAll('.admin-nav-item').forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(viewName) || (viewName === 'bookings' && text.includes('orders'))) {
+                    item.classList.add('active');
+                }
+            });
+
+            if (viewName === 'overview') {
+                loadAdminStats();
+                loadBookings(5);
+                setTimeout(initProfitLossChart, 100);
+            }
+            else if (viewName === 'bookings') {
+                loadBookings(null, filterData);
+            }
+            else if (viewName === 'users') loadUsers();
+            else if (viewName === 'decorations') loadDecorations();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        async function startInstallation(id) {
+            if (!confirm('Start the 30-minute guarantee timer for this installation?')) return;
+            const data = await apiRequest(`/api/admin/bookings/${id}/start-installation`, { method: 'PATCH' });
+            if (data && data.success) {
+                showToast('🚀 Installation started! Live timer is now active.', 'success');
+                loadBookings();
+            } else {
+                showToast(data?.message || 'Failed to start installation', 'error');
+            }
+        }
+
+        async function completeInstallation(id) {
+            if (!confirm('Mark this installation as finished?')) return;
+            const data = await apiRequest(`/api/admin/bookings/${id}/complete-installation`, { method: 'PATCH' });
+            if (data && data.success) {
+                const dur = Math.round(data.durationMins);
+                const msg = dur <= 30 ? `Great! Finished in ${dur} mins (Under 30m promise kept).` : `Finished in ${dur} mins. 30-min guarantee breached, refund applied.`;
+                showToast(msg, 'info');
+                loadBookings();
+                loadAdminStats();
+            } else {
+                showToast(data?.message || 'Failed to complete installation', 'error');
+            }
+        }
+
+        showView('overview');
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# Build artifacts
+dist/
+.next/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Uploaded files (stored in MongoDB as base64 on Vercel)
+public/uploads/
+
+# Debug/temp files
+err.txt
+debug_admin.js
+screenshot.js
+fix_images.js
+append_themes.js
+patch_themes.js
+update_character_images.js
+*.zip
+*.backup
+modal_open.png
+models.txt

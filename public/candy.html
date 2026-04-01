@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candy Match 🍬 | Birthday Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #05040f;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        /* BG canvas */
+        #bgCanvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
+
+        /* Navbar */
+        .game-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 24px; height: 64px;
+            background: rgba(5,4,15,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            z-index: 100;
+        }
+        .nav-brand { font-size: 1.2rem; font-weight: 900; color: #fff; display:flex; align-items:center; gap:8px; }
+        .back-btn {
+            background: rgba(180,80,255,0.18); border: 1px solid rgba(180,80,255,0.4);
+            color: #d580ff; padding: 9px 20px; border-radius: 30px;
+            text-decoration: none; font-size: 0.88rem; font-weight: 700;
+            transition: all 0.3s;
+        }
+        .back-btn:hover { background: rgba(180,80,255,0.4); color: #fff; transform: translateX(-3px); }
+
+        /* Wrapper */
+        .game-wrapper {
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 16px; margin-top: 64px; padding: 20px 16px;
+            width: 100%;
+        }
+
+        /* HUD */
+        .hud {
+            display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+        }
+        .hud-pill {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 10px 24px;
+            display: flex; flex-direction: column; align-items: center;
+            backdrop-filter: blur(12px); min-width: 90px;
+        }
+        .hud-lbl { font-size: 0.65rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.08em; }
+        .hud-val { font-size: 1.4rem; font-weight: 900; color: #ffd93d; }
+        .hud-val.moves { color: #b450ff; }
+        .hud-val.combo { color: #ff6bcb; }
+
+        /* Grid container */
+        .grid-container {
+            position: relative;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 14px;
+            box-shadow: 0 0 60px rgba(180,80,255,0.15), 0 30px 80px rgba(0,0,0,0.6);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            width: min(480px, 90vw);
+            height: min(480px, 90vw);
+        }
+
+        /* Candy cell */
+        .candy {
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(22px, 4vw, 36px);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+                        box-shadow 0.2s, opacity 0.2s, background 0.2s;
+            user-select: none;
+            position: relative;
+            background: rgba(255,255,255,0.04);
+            aspect-ratio: 1;
+        }
+        .candy::after {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .candy:hover { background: rgba(255,255,255,0.10); transform: scale(1.12); }
+        .candy.selected {
+            background: rgba(255,255,255,0.18) !important;
+            transform: scale(1.18) !important;
+            box-shadow: 0 0 20px rgba(255,217,61,0.7), 0 0 40px rgba(255,217,61,0.3) !important;
+            z-index: 5;
+        }
+        .candy.pop {
+            transform: scale(0) rotate(45deg) !important;
+            opacity: 0 !important;
+        }
+        .candy.fall {
+            transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94) !important;
+        }
+
+        /* Combo display */
+        #comboDisplay {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            font-size: 5rem; font-weight: 900;
+            color: #ffd93d; pointer-events: none; z-index: 500;
+            opacity: 0;
+            text-shadow: 0 0 40px rgba(255,217,61,0.9);
+            transition: opacity 0.15s;
+        }
+
+        /* Score pop */
+        .score-pop {
+            position: fixed; pointer-events: none; z-index: 400;
+            font-size: 1.6rem; font-weight: 900;
+            animation: scorePop 1s cubic-bezier(0.23,1,0.32,1) forwards;
+        }
+        @keyframes scorePop {
+            0%   { opacity: 1; transform: translateY(0) scale(0.8); }
+            40%  { opacity: 1; transform: translateY(-30px) scale(1.3); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1); }
+        }
+
+        /* Buttons */
+        .play-btn {
+            padding: 14px 40px; border-radius: 40px; border: none; cursor: pointer;
+            font-size: 1rem; font-weight: 800; font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #b450ff, #4d96ff);
+            color: #fff; box-shadow: 0 8px 30px rgba(180,80,255,0.5);
+            transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), filter 0.2s;
+        }
+        .play-btn:hover { transform: scale(1.06); filter: brightness(1.15); }
+
+        /* Match burst particles */
+        .burst-particle {
+            position: fixed; pointer-events: none; z-index: 450;
+            width: 8px; height: 8px; border-radius: 50%;
+            animation: particleBurst 0.6s cubic-bezier(0.23,1,0.32,1) forwards;
+        }
+        @keyframes particleBurst {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: var(--tx) var(--ty) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div id="comboDisplay"></div>
+
+<nav class="game-nav">
+    <div class="nav-brand">🍬 Candy Match</div>
+    <a href="/game" class="back-btn">← Game Zone</a>
+</nav>
+
+<div class="game-wrapper">
+    <div class="hud">
+        <div class="hud-pill">
+            <div class="hud-lbl">⭐ Score</div>
+            <div class="hud-val" id="scoreEl">0</div>
+        </div>
+        <div class="hud-pill">
+            <div class="hud-lbl">👆 Moves</div>
+            <div class="hud-val moves" id="movesEl">20</div>
+        </div>
+        <div class="hud-pill">
+            <div class="hud-lbl">🔥 Combo</div>
+            <div class="hud-val combo" id="comboEl">x1</div>
+        </div>
+        <button class="play-btn" onclick="restartGame()">🔄 New Game</button>
+    </div>
+
+    <div class="grid-container">
+        <div class="grid" id="grid"></div>
+    </div>
+</div>
+
+<script src="/js/game-sounds.js"></script>
+<script src="/js/candy.js"></script>
+<script>
+/* ── Animated BG ─────────────────────────────────── */
+(function(){
+    const c = document.getElementById('bgCanvas');
+    const ctx = c.getContext('2d');
+    let W, H;
+    const COLORS = ['#b450ff','#4d96ff','#ffd93d','#ff6bcb','#6bcb77','#ff6b6b'];
+    const stars = [];
+    function init(){
+        W = c.width = window.innerWidth;
+        H = c.height = window.innerHeight;
+        stars.length = 0;
+        for(let i = 0; i < 90; i++) stars.push({
+            x: Math.random()*W, y: Math.random()*H,
+            r: Math.random()*1.4+0.2, phase: Math.random()*Math.PI*2,
+            c: COLORS[Math.floor(Math.random()*COLORS.length)],
+            speed: Math.random()*0.2+0.05
+        });
+    }
+    window.addEventListener('resize', init); init();
+    let t = 0;
+    (function loop(){
+        t += 0.012;
+        ctx.clearRect(0,0,W,H);
+        const g = ctx.createLinearGradient(0,0,W,H);
+        g.addColorStop(0,'#040310'); g.addColorStop(0.5,'#0a0520'); g.addColorStop(1,'#040310');
+        ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+        [[W*0.15,H*0.2,280,'rgba(180,80,255,0.08)'],[W*0.85,H*0.75,220,'rgba(77,150,255,0.07)']].forEach(([x,y,r,col])=>{
+            const gr = ctx.createRadialGradient(x,y,0,x,y,r);
+            gr.addColorStop(0,col); gr.addColorStop(1,'transparent');
+            ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
+        });
+
+        stars.forEach(s => {
+            const a = 0.2 + 0.8 * Math.abs(Math.sin(t + s.phase));
+            ctx.globalAlpha = a; ctx.fillStyle = s.c;
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+            s.y += s.speed; if(s.y > H+4){ s.y = -4; s.x = Math.random()*W; }
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(loop);
+    })();
+})();
+
+/* ── Enhanced UI hooks – bolt on top of candy.js ─── */
+let comboCount = 1;
+let comboTimer;
+
+// Intercept the global score update from candy.js to show particles
+const originalRestartGame = window.restartGame;
+window.restartGame = function() {
+    comboCount = 1;
+    document.getElementById('comboEl').textContent = 'x1';
+    SFX.ambient();
+    if(originalRestartGame) originalRestartGame();
+    else location.reload();
+};
+
+// Patch match notification – candy.js calls updateScore, we wrap it
+const origUpdateScore = window.updateScore;
+window.updateScore = function(pts, x, y) {
+    // combo
+    clearTimeout(comboTimer);
+    comboCount = Math.min(comboCount + 1, 8);
+    document.getElementById('comboEl').textContent = `x${comboCount}`;
+
+    if(comboCount >= 3){
+        SFX.combo();
+        const cd = document.getElementById('comboDisplay');
+        cd.textContent = `x${comboCount}!`;
+        cd.style.opacity = 1;
+        setTimeout(()=>{ cd.style.opacity = 0; }, 600);
+    }
+    SFX.pop();
+    comboTimer = setTimeout(()=>{ comboCount = 1; document.getElementById('comboEl').textContent='x1'; }, 2000);
+
+    // score pop text
+    if(x !== undefined && y !== undefined){
+        const sp = document.createElement('div');
+        sp.className = 'score-pop';
+        sp.textContent = `+${pts * comboCount}`;
+        sp.style.left = x + 'px'; sp.style.top = y + 'px';
+        sp.style.color = ['#ffd93d','#ff6bcb','#b450ff','#6bcb77'][Math.floor(Math.random()*4)];
+        document.body.appendChild(sp);
+        setTimeout(()=>sp.remove(), 1000);
+
+        // burst
+        const BCOLS = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#b450ff','#ff9a3c'];
+        for(let i = 0; i < 8; i++){
+            const angle = (i/8)*Math.PI*2;
+            const dist = 35 + Math.random()*50;
+            const dot = document.createElement('div');
+            dot.className = 'burst-particle';
+            dot.style.background = BCOLS[Math.floor(Math.random()*BCOLS.length)];
+            dot.style.left = x + 'px'; dot.style.top = y + 'px';
+            dot.style.setProperty('--tx', `translateX(${Math.cos(angle)*dist}px)`);
+            dot.style.setProperty('--ty', `translateY(${Math.sin(angle)*dist}px)`);
+            document.body.appendChild(dot);
+            setTimeout(()=>dot.remove(), 650);
+        }
+    }
+
+    if(origUpdateScore) origUpdateScore(pts, x, y);
+};
+</script>
+</body>
+</html>
