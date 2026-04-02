@@ -25,7 +25,8 @@ const connectDB = async () => {
         } else if (error.message.includes('getaddrinfo')) {
             console.log('💡 TIP: There seems to be a DNS issue resolving your MongoDB host.');
         }
-        // Don't crash the process — let Vercel handle retries
+        // Throw the error so the server or middleware knows the connection failed
+        throw error;
     }
 };
 

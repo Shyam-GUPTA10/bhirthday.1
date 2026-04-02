@@ -14,10 +14,17 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
-// Connect to MongoDB (cached for serverless)
-connectDB();
+// Middleware to ensure DB connection (critical for Vercel serverless)
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error('Database connection failed:', error);
+        res.status(500).json({ success: false, message: 'Database connection failed' });
+    }
+});
 
-// Middleware
 app.use(cors({
     origin: process.env.ALLOWED_ORIGIN || true,
     credentials: true
